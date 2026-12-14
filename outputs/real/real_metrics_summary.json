@@ -1,0 +1,69 @@
+{
+  "real_monophonic_trumpet": {
+    "num_notes": 18,
+    "pitch_min_midi": 58,
+    "pitch_max_midi": 75,
+    "pitch_range_str": "A#3 - D#5",
+    "avg_duration_s": 0.18446963970773494
+  },
+  "real_polyphonic_piano": {
+    "num_notes": 34,
+    "pitch_min_midi": 46,
+    "pitch_max_midi": 74,
+    "pitch_range_str": "A#2 - D5"
+  },
+  "real_ica_separation": {
+    "SDR_per_source": [
+      66.8751727775781,
+      53.86103028138635
+    ],
+    "SIR_per_source": [
+      67.59794628301617,
+      54.32202638618741
+    ],
+    "SAR_per_source": [
+      75.01937033630094,
+      63.83037621968758
+    ],
+    "SDR_mean": 60.368101529482225,
+    "SIR_mean": 60.959986334601794,
+    "SAR_mean": 69.42487327799427,
+    "permutation": [
+      0,
+      1
+    ]
+  },
+  "real_nmf_separation": {
+    "SDR_per_source": [
+      13.180549712711633,
+      13.152873396784981
+    ],
+    "SIR_per_source": [
+      15.61290517700727,
+      19.73458390087021
+    ],
+    "SAR_per_source": [
+      16.97533728388871,
+      14.276176946504561
+    ],
+    "SDR_mean": 13.166711554748307,
+    "SIR_mean": 17.67374453893874,
+    "SAR_mean": 15.625757115196635,
+    "permutation": [
+      0,
+      1
+    ]
+  },
+  "real_amt_before_sep": {
+    "precision": 0.17721518987341772,
+    "recall": 0.3684210526315789,
+    "f1": 0.2393162393162393,
+    "avg_overlap": 0.7827110389610391
+  },
+  "real_amt_after_sep": {
+    "precision": 0.6274509803921569,
+    "recall": 0.8421052631578947,
+    "f1": 0.7191011235955056,
+    "avg_overlap": 0.7837076400002724
+  }
+}
