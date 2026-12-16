@@ -1,16 +1,118 @@
 {
+  "real_monophonic_list": [
+    {
+      "track": "real_mono_1_trumpet.wav",
+      "num_notes": 18,
+      "pitch_range_str": "A#3 - D#5",
+      "avg_duration_s": 0.18446963970773494
+    },
+    {
+      "track": "real_mono_2_robin.wav",
+      "num_notes": 15,
+      "pitch_range_str": "C#6 - G7",
+      "avg_duration_s": 0.1470597127739985
+    }
+  ],
   "real_monophonic_trumpet": {
+    "track": "real_mono_1_trumpet.wav",
     "num_notes": 18,
-    "pitch_min_midi": 58,
-    "pitch_max_midi": 75,
     "pitch_range_str": "A#3 - D#5",
     "avg_duration_s": 0.18446963970773494
   },
+  "real_polyphonic_list": [
+    {
+      "track": "real_poly_1_piano.wav",
+      "num_notes": 34,
+      "pitch_range_str": "A#2 - D5"
+    },
+    {
+      "track": "real_poly_2_nutcracker.wav",
+      "num_notes": 27,
+      "pitch_range_str": "D2 - F#4"
+    },
+    {
+      "track": "real_poly_3_vibeace.wav",
+      "num_notes": 38,
+      "pitch_range_str": "C2 - G2"
+    }
+  ],
   "real_polyphonic_piano": {
+    "track": "real_poly_1_piano.wav",
     "num_notes": 34,
-    "pitch_min_midi": 46,
-    "pitch_max_midi": 74,
     "pitch_range_str": "A#2 - D5"
+  },
+  "real_ica_list": [
+    {
+      "SDR_per_source": [
+        66.8751727775781,
+        53.86103028138635
+      ],
+      "SIR_per_source": [
+        67.59794628301617,
+        54.32202638618741
+      ],
+      "SAR_per_source": [
+        75.01937033630094,
+        63.83037621968758
+      ],
+      "SDR_mean": 60.368101529482225,
+      "SIR_mean": 60.959986334601794,
+      "SAR_mean": 69.42487327799427,
+      "permutation": [
+        0,
+        1
+      ],
+      "pair": "brahms + libri2"
+    },
+    {
+      "SDR_per_source": [
+        54.042490054078776,
+        48.63434171084987
+      ],
+      "SIR_per_source": [
+        59.88414579840472,
+        52.87771462534356
+      ],
+      "SAR_per_source": [
+        55.353206782496265,
+        50.68538206851525
+      ],
+      "SDR_mean": 51.33841588246432,
+      "SIR_mean": 56.38093021187414,
+      "SAR_mean": 53.01929442550576,
+      "permutation": [
+        0,
+        1
+      ],
+      "pair": "choice + libri3"
+    },
+    {
+      "SDR_per_source": [
+        54.035336163328935,
+        65.6126628356629
+      ],
+      "SIR_per_source": [
+        54.05386827013555,
+        66.60856332050977
+      ],
+      "SAR_per_source": [
+        77.74321116597072,
+        72.49678626427438
+      ],
+      "SDR_mean": 59.82399949949592,
+      "SIR_mean": 60.33121579532266,
+      "SAR_mean": 75.11999871512255,
+      "permutation": [
+        0,
+        1
+      ],
+      "pair": "drese + snare"
+    }
+  ],
+  "real_ica_mean": {
+    "SDR_mean": 57.17683897048082,
+    "SIR_mean": 59.22404411393287,
+    "SAR_mean": 65.85472213954085
   },
   "real_ica_separation": {
     "SDR_per_source": [
@@ -31,7 +133,89 @@
     "permutation": [
       0,
       1
-    ]
+    ],
+    "pair": "brahms + libri2"
+  },
+  "real_nmf_list": [
+    {
+      "pair": "drese2 + libri1",
+      "separation": {
+        "SDR_per_source": [
+          13.180549712711633,
+          13.152873396784981
+        ],
+        "SIR_per_source": [
+          15.61290517700727,
+          19.73458390087021
+        ],
+        "SAR_per_source": [
+          16.97533728388871,
+          14.276176946504561
+        ],
+        "SDR_mean": 13.166711554748307,
+        "SIR_mean": 17.67374453893874,
+        "SAR_mean": 15.625757115196635,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "amt_before": {
+        "precision": 0.17721518987341772,
+        "recall": 0.3684210526315789,
+        "f1": 0.2393162393162393,
+        "avg_overlap": 0.7827110389610391
+      },
+      "amt_after": {
+        "precision": 0.6274509803921569,
+        "recall": 0.8421052631578947,
+        "f1": 0.7191011235955056,
+        "avg_overlap": 0.7837076400002724
+      }
+    },
+    {
+      "pair": "sweetwaltz + fishin",
+      "separation": {
+        "SDR_per_source": [
+          2.275266513649753,
+          1.9428261521014787
+        ],
+        "SIR_per_source": [
+          3.4702638362015708,
+          4.072183515283592
+        ],
+        "SAR_per_source": [
+          10.076185796897887,
+          7.494420448387342
+        ],
+        "SDR_mean": 2.109046332875616,
+        "SIR_mean": 3.771223675742581,
+        "SAR_mean": 8.785303122642615,
+        "permutation": [
+          0,
+          1
+        ]
+      },
+      "amt_before": {
+        "precision": 0.20588235294117646,
+        "recall": 0.2857142857142857,
+        "f1": 0.2393162393162393,
+        "avg_overlap": 0.39485172857021583
+      },
+      "amt_after": {
+        "precision": 0.3142857142857143,
+        "recall": 0.4489795918367347,
+        "f1": 0.3697478991596638,
+        "avg_overlap": 0.46302591242606733
+      }
+    }
+  ],
+  "real_nmf_mean": {
+    "SDR_mean": 7.637878943811962,
+    "SIR_mean": 10.722484107340662,
+    "SAR_mean": 12.205530118919626,
+    "f1_before_mean": 0.2393162393162393,
+    "f1_after_mean": 0.5444245113775847
   },
   "real_nmf_separation": {
     "SDR_per_source": [

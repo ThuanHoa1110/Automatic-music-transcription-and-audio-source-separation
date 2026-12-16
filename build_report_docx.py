@@ -1,5 +1,5 @@
 """
-Generate a comprehensive, detailed academic Word (.docx) report `BaoCao_BTL_ChiTiet.docx`
+Generate a comprehensive, detailed academic Word (.docx) report `BaoCao_BTL_ChiTiet_15Mau.docx`
 strictly following the blackboard structure:
 - Giới thiệu / Mở đầu
 - Chương 1: Cơ sở lý thuyết (1.1 - 1.4)
@@ -234,9 +234,9 @@ def build_detailed_report() -> None:
     )
     add_bullet(
         doc,
-        "Tách hỗn hợp âm thanh thu được thành các nguồn thành phần độc lập (nhạc cụ, giọng nói), triển khai cho cả hai "
-        "tình huống thực tế: thu đa kênh bằng phân tích thành phần độc lập (ICA) và thu đơn kênh bằng phân rã ma trận không "
-        "âm kết hợp biểu diễn thưa (Sparse NMF + Wiener Soft Mask).",
+        "Tách hỗn hợp âm thanh thành các nguồn thành phần, khảo sát bằng hai kịch bản mô phỏng: trộn tuyến tính hai kênh "
+        "cho ICA và trộn cộng đơn kênh cho Sparse NMF + Wiener Soft Mask. Các hỗn hợp này được tạo từ các đoạn nguồn mẫu, "
+        "không phải tín hiệu thu đồng thời bằng micro trong phòng.",
         "1. Tách nguồn âm thanh (Audio Source Separation): ",
     )
     add_bullet(
@@ -247,9 +247,9 @@ def build_detailed_report() -> None:
     )
     add_body(
         doc,
-        "Đóng góp trọng tâm của đồ án là xây dựng Pipeline kết hợp (Tách nguồn → AMT), chứng minh thực nghiệm trên các bản thu "
-        "âm thanh thật hoàn toàn độc lập rằng việc tách nguồn làm bước tiền xử lý giúp nâng cao vượt bậc độ chính xác nhận diện "
-        "nốt nhạc so với chạy AMT trực tiếp trên bản phối hỗn hợp."
+        "Đóng góp trọng tâm của đồ án là xây dựng Pipeline kết hợp (Tách nguồn → AMT) và so sánh AMT trước/sau tách trên hai "
+        "hỗn hợp mô phỏng. Mốc tham chiếu nốt được tạo bởi cùng bộ AMT chạy trên nguồn mục tiêu sạch, do đó đây là đánh giá "
+        "đồng thuận với tham chiếu tự sinh, chưa phải đánh giá với bản MIDI chuẩn được gán nhãn thủ công."
     )
 
     # =========================================================
@@ -436,12 +436,12 @@ def build_detailed_report() -> None:
         width_inches=6.2,
     )
 
-    add_body(doc, "Bảng 1: Tổ chức mã nguồn và các tham số cấu hình chính của hệ thống (Python 3.12.3).", bold_prefix="")
+    add_body(doc, "Bảng 1: Tổ chức mã nguồn và các tham số cấu hình chính của hệ thống.", bold_prefix="")
     add_styled_table(
         doc,
         ["Thành phần / File", "Chức năng chính", "Tham số kỹ thuật cốt lõi"],
         [
-            ["src/collect_real_data.py", "Thu thập 6 bản thu thật độc lập", "sr = 22050 Hz, Mono, tối đa 12s/bản"],
+            ["src/collect_real_data.py", "Thu thập 15 đoạn nguồn mẫu; tạo các hỗn hợp mô phỏng", "sr = 22050 Hz, mono, tối đa 12s/đoạn"],
             ["src/separation_ica.py", "Tách nguồn 2 kênh (Whitening + FastICA)", "whiten='unit-variance', max_iter=1000"],
             ["src/separation_nmf.py", "Tách nguồn 1 kênh (Sparse NMF + Wiener)", "n_fft=2048, hop=512, K=20, l1_ratio=0.5"],
             ["src/amt_monophonic.py", "Ký âm đơn âm (ACF + HFC + Collector)", "N=4096, hop=512, min_dur=0.10s, -38 dB"],
@@ -451,16 +451,17 @@ def build_detailed_report() -> None:
         center_from_col=2,
     )
 
-    add_heading_2(doc, "3.2 Dữ liệu thử nghiệm (Âm thanh thật) và Chỉ số đánh giá")
+    add_heading_2(doc, "3.2 Dữ liệu thử nghiệm và Chỉ số đánh giá")
     add_body(
         doc,
-        "Toàn bộ thử nghiệm được thực hiện trên các bản thu âm thanh thật hoàn toàn khác nhau (không dùng chung file giữa các thí nghiệm), "
-        "thu thập từ kho dữ liệu mở chuẩn âm học (librosa/pooch audio repository) vào thư mục data/real/:"
+        "Collector lấy các đoạn nguồn từ ví dụ âm thanh mở của librosa vào data/real/. Bộ dữ liệu gồm 2 đoạn đơn âm, 3 đoạn đa âm, "
+        "3 cặp nguồn ICA và 2 cặp nguồn NMF (15 đoạn nguồn; tối đa 12 giây mỗi đoạn). Các cặp dùng hai nguồn khác nhau, sau đó "
+        "tạo hỗn hợp số để đánh giá; vì vậy cần phân biệt bản thân đoạn nguồn với hỗn hợp mô phỏng:"
     )
-    add_bullet(doc, "real_trumpet.wav (Mihai Sorohan — bản thu kèn Trumpet solo thật): Dùng cho Thí nghiệm 1 (Monophonic AMT), tương đồng kịch bản thử nghiệm kèn trumpet trong Plumbley et al. (2002).", "Tập 1 (Monophonic thật): ")
-    add_bullet(doc, "real_piano.wav (The Piano Lady — Pistachio Ice Cream Ragtime): Bản thu Piano solo đa âm thật dùng cho Thí nghiệm 2 (Polyphonic AMT).", "Tập 2 (Polyphonic thật): ")
-    add_bullet(doc, "real_ica_src1_brahms.wav (Brahms — Hungarian Dance #5, dàn nhạc) và real_ica_src2_speech2.wav (LibriVox — The Age of Chivalry, giọng đọc Anders Lankford), trộn qua ma trận A = [[0.75, 0.35], [0.30, 0.80]] thành 2 kênh micro cho Thí nghiệm 3 (ICA).", "Tập 3 (Tách nguồn ICA thật): ")
-    add_bullet(doc, "real_nmf_src1_drese2.wav (bản thu kèn solo drese-tempo, khác hoàn toàn Tập 1) và real_nmf_src2_speech1.wav (LibriVox — The Ashiel Mystery, giọng đọc Garth Comira), trộn thành hỗn hợp 1 kênh real_mix_mono.wav cho Thí nghiệm 4 (Pipeline NMF → AMT).", "Tập 4 (Pipeline NMF + AMT thật): ")
+    add_bullet(doc, "AMT đơn âm: real_mono_1_trumpet.wav (ví dụ trumpet của Mihai Sorohan) và real_mono_2_robin.wav (ví dụ tiếng chim robin).", "2 đoạn nguồn: ")
+    add_bullet(doc, "AMT đa âm: real_poly_1_piano.wav (Pistachio Ice Cream Ragtime), real_poly_2_nutcracker.wav và real_poly_3_vibeace.wav.", "3 đoạn nguồn: ")
+    add_bullet(doc, "ICA dùng ba cặp brahms + libri2, choice + libri3 và drese + snare. Mỗi cặp được trộn bằng ma trận 2×2 riêng trong src/collect_real_data.py để tạo hai kênh đầu vào.", "3 cặp ICA mô phỏng: ")
+    add_bullet(doc, "NMF dùng hai cặp drese2 + libri1 và sweetwaltz + fishin; hỗn hợp mono được tạo theo công thức 0.55 × nguồn 1 + 0.55 × nguồn 2.", "2 cặp NMF mô phỏng: ")
     add_body(
         doc,
         "Các chỉ số đánh giá định lượng chuẩn từ thư viện mir_eval: "
@@ -468,54 +469,68 @@ def build_detailed_report() -> None:
         "(ii) Với AMT: Precision, Recall, F1-score ở mức nốt (sai số thời điểm onset ±80 ms, khớp cao độ MIDI) và Average Overlap (độ chồng lấp thời lượng nốt)."
     )
 
-    add_heading_2(doc, "3.3 Kết quả thực nghiệm trên âm thanh thật và Phân tích lỗi")
+    add_heading_2(doc, "3.3 Kết quả thực nghiệm nhiều mẫu và Phân tích lỗi")
 
-    ica = metrics["real_ica_separation"]
-    nmf = metrics["real_nmf_separation"]
-    t_amt = metrics["real_monophonic_trumpet"]
-    p_amt = metrics["real_polyphonic_piano"]
-    raw_amt = metrics["real_amt_before_sep"]
-    aft_amt = metrics["real_amt_after_sep"]
+    ica = metrics["real_ica_mean"]
+    nmf = metrics["real_nmf_mean"]
+    mono_tracks = metrics["real_monophonic_list"]
+    poly_tracks = metrics["real_polyphonic_list"]
+    nmf_runs = metrics["real_nmf_list"]
+    amt_metric_names = ("precision", "recall", "f1", "avg_overlap")
+    raw_amt = {
+        name: sum(run["amt_before"][name] for run in nmf_runs) / len(nmf_runs)
+        for name in amt_metric_names
+    }
+    aft_amt = {
+        name: sum(run["amt_after"][name] for run in nmf_runs) / len(nmf_runs)
+        for name in amt_metric_names
+    }
 
-    add_body(doc, "Bảng 2: Kết quả đánh giá định lượng Tách nguồn Âm thanh trên các bản thu thật riêng biệt.", bold_prefix="")
+    add_body(doc, "Bảng 2: Metrics tách nguồn trung bình theo các cặp trộn mô phỏng.", bold_prefix="")
     add_styled_table(
         doc,
-        ["Phương pháp", "Kịch bản thử nghiệm (Âm thanh thật)", "SDR TB (dB)", "SIR TB (dB)", "SAR TB (dB)"],
+        ["Phương pháp", "Số cặp / nguồn", "SDR TB (dB)", "SIR TB (dB)", "SAR TB (dB)"],
         [
-            ["ICA (FastICA)", "Hỗn hợp 2 kênh (Brahms + Speech 2)", f"{ica['SDR_mean']:.2f}", f"{ica['SIR_mean']:.2f}", f"{ica['SAR_mean']:.2f}"],
-            ["Sparse NMF + Wiener Mask", "Hỗn hợp 1 kênh (Drese2 Trumpet + Speech 1)", f"{nmf['SDR_mean']:.2f}", f"{nmf['SIR_mean']:.2f}", f"{nmf['SAR_mean']:.2f}"],
+            ["ICA (FastICA)", "3 cặp / 6 nguồn", f"{ica['SDR_mean']:.2f}", f"{ica['SIR_mean']:.2f}", f"{ica['SAR_mean']:.2f}"],
+            ["Sparse NMF + Wiener Mask", "2 cặp / 4 nguồn", f"{nmf['SDR_mean']:.2f}", f"{nmf['SIR_mean']:.2f}", f"{nmf['SAR_mean']:.2f}"],
         ],
     )
 
     p_sp = doc.add_paragraph()
     p_sp.paragraph_format.space_after = Pt(4)
 
-    add_body(doc, "Bảng 3: Kết quả AMT đơn âm/đa âm trên bản thu thật và hiệu quả Pipeline Kết hợp.", bold_prefix="")
+    add_body(doc, "Bảng 3: Số nốt do AMT dự đoán trên từng đoạn nguồn.", bold_prefix="")
     add_styled_table(
         doc,
-        ["Bài toán / Kịch bản", "Số nốt / Precision", "Dải cao độ / Recall", "F1-score", "Avg Overlap"],
+        ["Track", "Số nốt dự đoán", "Dải cao độ"],
+        [[item["track"], str(item["num_notes"]), item["pitch_range_str"]] for item in mono_tracks + poly_tracks],
+    )
+
+    p_sp = doc.add_paragraph()
+    p_sp.paragraph_format.space_after = Pt(4)
+    add_body(doc, "Bảng 4: Precision/Recall/F1 trung bình trên hai cặp NMF → AMT.", bold_prefix="")
+    add_styled_table(
+        doc,
+        ["Giai đoạn", "Precision", "Recall", "F1-score", "Avg Overlap"],
         [
-            ["Monophonic AMT (Trumpet thật)", f"{t_amt['num_notes']} nốt", t_amt["pitch_range_str"], "—", f"TB {t_amt['avg_duration_s']:.2f}s/nốt"],
-            ["Polyphonic AMT (Piano thật)", f"{p_amt['num_notes']} nốt", p_amt["pitch_range_str"], "—", "—"],
-            ["AMT trực tiếp trên hỗn hợp (trước tách)", f"P = {raw_amt['precision']*100:.2f}%", f"R = {raw_amt['recall']*100:.2f}%", f"{raw_amt['f1']*100:.2f}%", f"{raw_amt['avg_overlap']*100:.2f}%"],
-            ["Pipeline: NMF Separation → AMT (sau tách)", f"P = {aft_amt['precision']*100:.2f}%", f"R = {aft_amt['recall']*100:.2f}%", f"{aft_amt['f1']*100:.2f}%", f"{aft_amt['avg_overlap']*100:.2f}%"],
+            ["AMT trên hỗn hợp, trước tách", f"{raw_amt['precision']*100:.2f}%", f"{raw_amt['recall']*100:.2f}%", f"{raw_amt['f1']*100:.2f}%", f"{raw_amt['avg_overlap']*100:.2f}%"],
+            ["AMT trên nguồn mục tiêu ước lượng, sau tách", f"{aft_amt['precision']*100:.2f}%", f"{aft_amt['recall']*100:.2f}%", f"{aft_amt['f1']*100:.2f}%", f"{aft_amt['avg_overlap']*100:.2f}%"],
         ],
     )
 
     add_body(doc, "Phân tích chi tiết kết quả và nguyên nhân sai số:", bold_prefix="")
-    add_bullet(doc, f"FastICA tách xuất sắc hai nguồn âm thanh thật hoàn toàn khác nhau (nhạc giao hưởng Brahms + giọng nói LibriVox #2) với SDR trung bình đạt {ica['SDR_mean']:.2f} dB, SIR đạt {ica['SIR_mean']:.2f} dB. Hình 2 minh họa rõ dữ liệu đi từ phân bố chéo tương quan → làm trắng đẳng hướng → hai trục độc lập vuông góc.", "1. Tách nguồn ICA (Hình 2): ")
-    add_bullet(doc, f"Trên bản thu Trumpet solo thật, hàm tự tương quan cho đỉnh chu kỳ rõ nét (Hình 3). Hệ thống trích xuất được {t_amt['num_notes']} nốt trong dải {t_amt['pitch_range_str']} (khớp chính xác âm vực tự nhiên của kèn Trumpet B♭), thời lượng trung bình {t_amt['avg_duration_s']:.2f}s/nốt (Hình 4). Tương tự nhận xét của Plumbley et al. (2002), các đoạn luyến láy cao độ (pitch bending) của kèn thật được lượng tử hóa về nốt MIDI gần nhất.", "2. Monophonic AMT trên bản thu thật (Hình 3, Hình 4): ")
-    add_bullet(doc, f"Trên bản thu Piano thật, ma trận kích hoạt thưa H (Hình 5) thể hiện rõ cấu trúc piano-roll rời rạc, trích xuất được {p_amt['num_notes']} nốt trong dải {p_amt['pitch_range_str']} (Hình 6). Sai số chủ yếu do các nốt vang pedal dài và hiện tượng che lấp họa âm quãng 8 khiến một số nốt yếu bị bỏ sót dưới ngưỡng cắt.", "3. Polyphonic AMT trên bản thu thật (Hình 5, Hình 6): ")
-    add_bullet(doc, f"Khi chạy AMT trực tiếp trên hỗn hợp 1 kênh (Drese2 Trumpet + Giọng nói LibriVox #1), F1 chỉ đạt {raw_amt['f1']*100:.2f}% do tần số cơ bản và nhiễu phụ âm của giọng nói phá vỡ cấu trúc chu kỳ trong hàm tự tương quan. Sau khi tách nguồn bằng Sparse NMF (đạt SDR = {nmf['SDR_mean']:.2f} dB, SIR = {nmf['SIR_mean']:.2f} dB; phổ trước và sau tách thể hiện ở Hình 7 và Hình 8), độ chính xác AMT tăng gấp 3 lần lên F1 = {aft_amt['f1']*100:.2f}% (Recall đạt {aft_amt['recall']*100:.2f}%).", "4. Hiệu quả Pipeline Kết hợp (Hình 7, Hình 8): ")
+    add_bullet(doc, f"Trên ba cặp trộn tuyến tính mô phỏng, ICA đạt SDR trung bình {ica['SDR_mean']:.2f} dB và SIR trung bình {ica['SIR_mean']:.2f} dB. Đây là kết quả trên ma trận trộn tức thời được tạo trong collector; không đại diện cho thu âm hai micro có vang phòng.", "1. ICA trên hỗn hợp mô phỏng: ")
+    add_bullet(doc, "Hai pipeline AMT đơn âm và ba pipeline AMT đa âm được chạy trên năm đoạn nguồn khác nhau. Bảng 3 báo cáo số nốt và dải cao độ dự đoán; do chưa có MIDI chuẩn gán nhãn cho các đoạn này, các con số không đo trực tiếp precision/recall.", "2. AMT trên đoạn nguồn: ")
+    add_bullet(doc, f"Trung bình hai cặp NMF, F1 tăng từ {raw_amt['f1']*100:.2f}% lên {aft_amt['f1']*100:.2f}%. Tham chiếu nốt là kết quả AMT trên nguồn mục tiêu sạch, nên mức tăng phản ánh độ đồng thuận với tham chiếu tự sinh. Riêng cặp Drese2 + Libri1 tăng từ {nmf_runs[0]['amt_before']['f1']*100:.2f}% lên {nmf_runs[0]['amt_after']['f1']*100:.2f}%; cặp Sweetwaltz + Fishin tăng từ {nmf_runs[1]['amt_before']['f1']*100:.2f}% lên {nmf_runs[1]['amt_after']['f1']*100:.2f}%.", "3. NMF → AMT trên hai cặp mô phỏng: ")
 
     fig_dir = Path("outputs/real/figures")
-    add_figure(doc, fig_dir / "fig5_real_ica_stages.png", "Hình 2: Phân tán tín hiệu qua 3 giai đoạn tách nguồn ICA trên bản thu thật (Brahms + Speech 2).")
-    add_figure(doc, fig_dir / "fig1_real_trumpet_autocorr.png", "Hình 3: Hàm tự tương quan (Autocorrelation) của một frame trên bản thu Trumpet thật.")
-    add_figure(doc, fig_dir / "fig2_real_trumpet_transcription.png", "Hình 4: Kết quả Monophonic AMT trên bản thu Trumpet thật: (a) Dạng sóng, (b) Đường f0, (c) Chuỗi nốt MIDI.")
-    add_figure(doc, fig_dir / "fig3_real_piano_sparse_H.png", "Hình 5: Ma trận kích hoạt thưa H (Sparse Coding Piano-roll) trên bản thu Piano thật.")
-    add_figure(doc, fig_dir / "fig4_real_piano_pianoroll.png", "Hình 6: Piano-roll MIDI dự đoán trên bản thu Piano thật (Pistachio Ragtime).")
-    add_figure(doc, fig_dir / "fig6_real_nmf_mix_spec.png", "Hình 7: Dạng sóng và Phổ STFT của hỗn hợp thật 1 kênh (Drese2 Trumpet + Speech 1) trước khi tách.")
-    add_figure(doc, fig_dir / "fig7_real_nmf_sep_trumpet_spec.png", "Hình 8: Dạng sóng và Phổ STFT của nguồn Drese2 Trumpet sau khi tách bằng Sparse NMF + Wiener Mask.")
+    add_figure(doc, fig_dir / "fig5_real_ica_stages.png", "Hình 2: Phân tán tín hiệu qua các giai đoạn ICA trên cặp trộn mô phỏng Brahms + Libri2.")
+    add_figure(doc, fig_dir / "fig1_real_trumpet_autocorr.png", "Hình 3: Hàm tự tương quan của một frame trong đoạn nguồn trumpet.")
+    add_figure(doc, fig_dir / "fig2_real_trumpet_transcription.png", "Hình 4: AMT đơn âm trên đoạn nguồn trumpet: dạng sóng, f0 và nốt MIDI dự đoán.")
+    add_figure(doc, fig_dir / "fig3_real_piano_sparse_H.png", "Hình 5: Ma trận kích hoạt thưa H trên đoạn nguồn piano.")
+    add_figure(doc, fig_dir / "fig4_real_piano_pianoroll.png", "Hình 6: Piano-roll MIDI dự đoán trên đoạn Pistachio Ragtime.")
+    add_figure(doc, fig_dir / "fig6_real_nmf_mix_spec.png", "Hình 7: Dạng sóng và phổ STFT của hỗn hợp mô phỏng một kênh Drese2 + Libri1.")
+    add_figure(doc, fig_dir / "fig7_real_nmf_sep_trumpet_spec.png", "Hình 8: Dạng sóng và phổ STFT của nhóm được ghép với nguồn Drese2 sau NMF.")
 
     # =========================================================
     # KẾT LUẬN
@@ -524,10 +539,11 @@ def build_detailed_report() -> None:
     add_body(
         doc,
         "Đề tài đã nghiên cứu có hệ thống cơ sở lý thuyết từ công trình nền tảng của Plumbley et al. (2002) và xây dựng hoàn chỉnh "
-        "một hệ thống Xử lý Âm thanh phục vụ hai bài toán Tách nguồn Âm thanh và Chuyển đổi Âm nhạc Tự động trên các bản thu thật:"
+        "một hệ thống Xử lý Âm thanh phục vụ hai bài toán Tách nguồn Âm thanh và Chuyển đổi Âm nhạc Tự động trên các đoạn nguồn mẫu "
+        "cùng các hỗn hợp được tạo bằng mô hình trộn số:"
     )
     add_bullet(doc, "Cài đặt đầy đủ và kiểm chứng các thuật toán DSP cốt lõi: FastICA (Whitening + Rotation), Sparse NMF + Wiener Soft Mask, FFT Autocorrelation + HFC Onset Detector + Collector, và Sparse Harmonic NMF cho nhạc đa âm.")
-    add_bullet(doc, f"Thực nghiệm định lượng trên 6 bản thu thật độc lập bằng mir_eval chứng minh giải pháp Pipeline kết hợp (Tách nguồn NMF → AMT) giúp cải thiện hiệu năng ký âm từ {raw_amt['f1']*100:.2f}% lên {aft_amt['f1']*100:.2f}% F1-score (gấp 3 lần).")
+    add_bullet(doc, f"Đánh giá trên 3 cặp ICA và 2 cặp NMF mô phỏng cho SDR trung bình lần lượt {ica['SDR_mean']:.2f} dB và {nmf['SDR_mean']:.2f} dB. Với NMF → AMT, F1 trung bình so với tham chiếu tự sinh tăng từ {raw_amt['f1']*100:.2f}% lên {aft_amt['f1']*100:.2f}%; đây chưa phải phép đo so với MIDI thủ công.")
     add_bullet(doc, "Đã xây dựng giao diện web tương tác Streamlit (app.py) cho phép nghe trực tiếp âm thanh trước/sau tách, quan sát phổ STFT, piano-roll và tải tệp MIDI kết quả.")
     add_body(
         doc,
@@ -559,7 +575,7 @@ def build_detailed_report() -> None:
         r.font.name = "Times New Roman"
         r.font.size = Pt(12)
 
-    out_docx = Path("BaoCao_BTL_ChiTiet.docx")
+    out_docx = Path("BaoCao_BTL_ChiTiet_15Mau.docx")
     doc.save(str(out_docx))
     print(f"Successfully generated {out_docx.resolve()}")
 
