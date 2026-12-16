@@ -7,3 +7,4 @@ pretty_midi>=0.2.10
 mir_eval>=0.7
 matplotlib>=3.8.0
 streamlit>=1.32.0
+python-docx>=1.1.0
