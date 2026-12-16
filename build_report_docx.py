@@ -1,5 +1,5 @@
 """
-Generate a comprehensive, detailed academic Word (.docx) report `BaoCao_BTL_ChiTiet_15Mau.docx`
+Generate the comprehensive, detailed academic Word (.docx) report `BaoCao_BTL_ChiTiet.docx`
 strictly following the blackboard structure:
 - Giới thiệu / Mở đầu
 - Chương 1: Cơ sở lý thuyết (1.1 - 1.4)
@@ -575,7 +575,7 @@ def build_detailed_report() -> None:
         r.font.name = "Times New Roman"
         r.font.size = Pt(12)
 
-    out_docx = Path("BaoCao_BTL_ChiTiet_15Mau.docx")
+    out_docx = Path("BaoCao_BTL_ChiTiet.docx")
     doc.save(str(out_docx))
     print(f"Successfully generated {out_docx.resolve()}")
 

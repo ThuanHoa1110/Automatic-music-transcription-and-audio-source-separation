@@ -72,7 +72,7 @@ Tạo báo cáo Word cập nhật từ kết quả đã có:
 python build_report_docx.py
 ```
 
-Script báo cáo ghi ra `BaoCao_BTL_ChiTiet_15Mau.docx` để giữ nguyên các bản báo cáo cũ.
+Script báo cáo ghi ra bản chính `BaoCao_BTL_ChiTiet.docx`.
 
 ## Đầu ra
 
