@@ -577,7 +577,206 @@ def build_detailed_report() -> None:
 
     out_docx = Path("BaoCao_BTL_ChiTiet.docx")
     doc.save(str(out_docx))
+    apply_reference_layout(out_docx)
+    apply_template_finish(out_docx)
     print(f"Successfully generated {out_docx.resolve()}")
+
+
+
+def apply_reference_layout(path):
+    import re
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH,WD_BREAK
+    from docx.shared import Cm,Pt,RGBColor
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    d=Document(str(path)); intro=next(p for p in d.paragraphs if p.text.strip()=="GIỚI THIỆU / MỞ ĐẦU")
+    def before(s=""): return intro.insert_paragraph_before(s)
+    def title(s):
+        p=before(s); p.paragraph_format.space_before=Pt(6); p.paragraph_format.space_after=Pt(10); p.paragraph_format.keep_with_next=True
+        for r in p.runs: r.font.name="Times New Roman"; r.font.size=Pt(14); r.bold=True; r.font.color.rgb=RGBColor(0,0,0)
+    def item(s):
+        p=before(s); p.alignment=WD_ALIGN_PARAGRAPH.JUSTIFY; p.paragraph_format.line_spacing=1.15; p.paragraph_format.space_after=Pt(3)
+        for r in p.runs: r.font.name="Times New Roman"; r.font.size=Pt(11.5); r.font.color.rgb=RGBColor(0,0,0)
+    def br(): before().add_run().add_break(WD_BREAK.PAGE)
+    def field(p,code,result):
+        for kind,val in [("fldChar","begin"),("instr",code),("fldChar","separate"),("text",result),("fldChar","end")]:
+            r=OxmlElement("w:r")
+            if kind=="fldChar":
+                x=OxmlElement("w:fldChar"); x.set(qn("w:fldCharType"),val)
+            elif kind=="instr":
+                x=OxmlElement("w:instrText"); x.set(qn("xml:space"),"preserve"); x.text=" "+val+" "
+            else:
+                x=OxmlElement("w:t"); x.text=val
+            r.append(x); p._p.append(r)
+    title("LỜI CẢM ƠN")
+    item("Nhóm thực hiện xin chân thành cảm ơn giảng viên học phần Xử lý âm thanh và tiếng nói đã hướng dẫn, góp ý và tạo điều kiện trong quá trình thực hiện đồ án.")
+    item("Nhóm cũng xin cảm ơn các tác giả và cộng đồng phát triển những thư viện, công cụ và bản ghi âm mẫu nguồn mở được sử dụng để xây dựng, thử nghiệm hệ thống.")
+    item("Báo cáo nêu rõ phạm vi dữ liệu mô phỏng, kết quả đo được và giới hạn đánh giá để người đọc diễn giải kết quả phù hợp.")
+    p=before("Nhóm sinh viên thực hiện"); p.alignment=WD_ALIGN_PARAGRAPH.RIGHT
+    br(); title("MỤC LỤC"); p=before(); field(p,'TOC \\o "1-3" \\h \\z \\u',"Mục lục tự cập nhật khi mở bằng Word.")
+    br(); title("DANH MỤC HÌNH ẢNH")
+    for s in ["Hình 1. Sơ đồ kiến trúc tổng thể hệ thống.","Hình 2. Các giai đoạn ICA trên cặp trộn mô phỏng.","Hình 3. Hàm tự tương quan đoạn trumpet.","Hình 4. Kết quả AMT đơn âm đoạn trumpet.","Hình 5. Ma trận kích hoạt NMF đoạn piano.","Hình 6. Piano-roll MIDI dự đoán.","Hình 7. Phổ hỗn hợp Drese2 và Libri1.","Hình 8. Kết quả tách NMF cho nguồn Drese2."]: item(s)
+    title("DANH MỤC BẢNG")
+    for s in ["Bảng 1. Tổ chức mã nguồn và tham số chính.","Bảng 2. Metrics tách nguồn trung bình.","Bảng 3. Số nốt AMT dự đoán theo đoạn.","Bảng 4. Precision, Recall và F1 trung bình trên hai cặp NMF sang AMT."]: item(s)
+    title("DANH MỤC TỪ VIẾT TẮT VÀ THUẬT NGỮ")
+    for s in ["AMT: Chuyển đổi âm nhạc tự động.","BSS: Tách mù nguồn âm thanh.","F0: Tần số cơ bản.","HFC: Nội dung năng lượng tần số cao dùng phát hiện onset.","ICA: Phân tích thành phần độc lập.","ISTFT: Biến đổi Fourier ngắn hạn ngược.","MIDI: Định dạng biểu diễn nốt và sự kiện âm nhạc.","NMF: Phân rã ma trận không âm.","SDR / SIR / SAR: Tỷ số méo, nhiễu chéo và tạp âm nhân tạo.","STFT: Biến đổi Fourier ngắn hạn."]: item(s)
+    br()
+    for s in d.sections:
+        s.page_width=Cm(21); s.page_height=Cm(29.7); s.top_margin=Cm(2.5); s.bottom_margin=Cm(2.5); s.left_margin=Cm(2.5); s.right_margin=Cm(2.5); s.footer_distance=Cm(1.25)
+    for p in d.paragraphs:
+        t=p.text.strip()
+        level=1 if t in ("GIỚI THIỆU / MỞ ĐẦU","KẾT LUẬN","TÀI LIỆU THAM KHẢO") or t.startswith("CHƯƠNG ") else 3 if re.match(r"^\d+\.\d+\.\d+",t) else 2 if re.match(r"^\d+\.\d+",t) else 0
+        if level:
+            p.style="Heading "+str(level); p.paragraph_format.keep_with_next=True
+            for r in p.runs: r.font.name="Times New Roman"; r.font.size=Pt(15 if level==1 else 13.5 if level==2 else 13); r.bold=True; r.italic=level==3; r.font.color.rgb=RGBColor(0,0,0)
+        elif t: p.paragraph_format.line_spacing=1.5
+    for table in d.tables:
+        if table.rows:
+            for c in table.rows[0].cells:
+                sh=c._tc.get_or_add_tcPr().find(qn("w:shd"))
+                if sh is None: sh=OxmlElement("w:shd"); c._tc.get_or_add_tcPr().append(sh)
+                sh.set(qn("w:fill"),"FFFFFF")
+                for p in c.paragraphs:
+                    for r in p.runs: r.font.color.rgb=RGBColor(0,0,0); r.bold=True
+    s=d.sections[0]; s.different_first_page_header_footer=True
+    f=s.footer.paragraphs[0]; f.clear(); f.alignment=WD_ALIGN_PARAGRAPH.CENTER; field(f,"PAGE","1"); s.first_page_footer.paragraphs[0].clear()
+    sp=s._sectPr; n=sp.find(qn("w:pgNumType"))
+    if n is None: n=OxmlElement("w:pgNumType"); sp.append(n)
+    n.set(qn("w:fmt"),"decimal"); n.set(qn("w:start"),"0")
+    sp.remove(n); ni=next((i for i,x in enumerate(sp) if x.tag in (qn("w:cols"),qn("w:docGrid"))),len(sp)); sp.insert(ni,n)
+    borders=OxmlElement("w:pgBorders"); borders.set(qn("w:offsetFrom"),"page"); borders.set(qn("w:display"),"firstPage")
+    for e in ("top","left","bottom","right"):
+        x=OxmlElement("w:"+e); x.set(qn("w:val"),"double"); x.set(qn("w:sz"),"8"); x.set(qn("w:space"),"16"); x.set(qn("w:color"),"1B365D"); borders.append(x)
+    ix=next((i for i,x in enumerate(sp) if x.tag in (qn("w:pgNumType"),qn("w:cols"),qn("w:docGrid"))),len(sp)); sp.insert(ix,borders)
+    u=d.settings._element.find(qn("w:updateFields"))
+    if u is None: u=OxmlElement("w:updateFields"); d.settings._element.append(u)
+    u.set(qn("w:val"),"true"); d.save(str(path))
+
+
+
+def apply_template_finish(path):
+    from copy import deepcopy
+    from docx import Document
+    from docx.enum.text import WD_ALIGN_PARAGRAPH,WD_TAB_ALIGNMENT,WD_TAB_LEADER
+    from docx.shared import Cm,Pt,RGBColor
+    from docx.oxml import OxmlElement
+    from docx.oxml.ns import qn
+    doc=Document(str(path))
+    def tab(p):
+        p.paragraph_format.tab_stops.add_tab_stop(Cm(15.5),WD_TAB_ALIGNMENT.RIGHT,WD_TAB_LEADER.DOTS)
+    def add_line(p,text,page,bold=False):
+        if p.runs: p.clear()
+        tab(p); r=p.add_run(text); r.font.name="Times New Roman"; r.font.size=Pt(11.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
+        r=p.add_run("\t"+str(page)); r.font.name="Times New Roman"; r.font.size=Pt(11.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
+    ps=doc.paragraphs
+    intro=next(p for p in ps if p.text.strip()=="GIỚI THIỆU / MỞ ĐẦU")
+    breaks=[p for p in ps if p._p.xpath('.//w:br[@w:type="page"]')]
+    if len(breaks)<2: raise RuntimeError("Expected cover and body page breaks")
+    cover_break=breaks[0]; body_break=breaks[-1]
+
+    toc=next(p for p in ps if p.text.strip().startswith("Mục lục tự cập nhật"))
+    toc_entries=[
+      ("MỞ ĐẦU",1,True),("CHƯƠNG 1: CƠ SỞ LÝ THUYẾT",2,True),
+      ("1.1 Đặt vấn đề: Tại sao làm đề tài",2,False),("1.2 Phân tích cảnh thính giác tính toán và biểu diễn tín hiệu",2,False),
+      ("1.3 Lý thuyết tách nguồn âm thanh",3,False),("1.3.1 Tách mù nguồn đa kênh bằng ICA",3,False),
+      ("1.3.2 Tách nguồn đơn kênh bằng NMF",3,False),("1.4 Lý thuyết chuyển đổi âm nhạc tự động",4,False),
+      ("1.4.1 AMT đơn âm",4,False),("1.4.2 AMT đa âm",4,False),
+      ("CHƯƠNG 2: GIẢI PHÁP TÁCH NGUỒN VÀ AMT",5,True),("2.1 Giải pháp tách nguồn âm thanh",5,False),
+      ("2.1.1 Tách đa kênh bằng FastICA",5,False),("2.1.2 Tách đơn kênh bằng Sparse NMF và Wiener mask",5,False),
+      ("2.2 Giải pháp AMT và pipeline kết hợp",6,False),("2.2.1 Monophonic AMT",6,False),
+      ("2.2.2 Polyphonic AMT",6,False),("2.2.3 Pipeline kết hợp",6,False),
+      ("CHƯƠNG 3: THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM",7,True),("3.1 Kiến trúc hệ thống và môi trường cài đặt",7,False),
+      ("3.2 Dữ liệu thử nghiệm và chỉ số đánh giá",8,False),("3.3 Kết quả thực nghiệm và phân tích lỗi",8,False),
+      ("KẾT LUẬN",12,True),("TÀI LIỆU THAM KHẢO",13,True)]
+    toc.clear(); toc.paragraph_format.line_spacing=1.1; toc.paragraph_format.space_after=Pt(1)
+    for i,(label,page,bold) in enumerate(toc_entries):
+        if i: toc.add_run().add_break()
+        r=toc.add_run(label); r.font.name="Times New Roman"; r.font.size=Pt(10.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
+        r=toc.add_run("\t"+str(page)); r.font.name="Times New Roman"; r.font.size=Pt(10.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
+    tab(toc)
+
+    refs={"Hình 1":7,"Hình 2":9,"Hình 3":10,"Hình 4":10,"Hình 5":10,"Hình 6":11,"Hình 7":11,"Hình 8":12,
+          "Bảng 1":7,"Bảng 2":8,"Bảng 3":9,"Bảng 4":9}
+    for p in doc.paragraphs:
+        t=p.text.strip()
+        key=next((k for k in refs if t.startswith(k+".")),None)
+        if key: add_line(p,t,refs[key])
+
+    # Native sections: unnumbered cover, Roman front matter, Arabic body restarting at 1.
+    sec=doc.sections[0]; body=doc._element.body; final=body.sectPr
+    default_ref=next((x for x in final.findall(qn("w:footerReference")) if x.get(qn("w:type"))=="default"),None)
+    front=deepcopy(final); cover=deepcopy(final)
+    def clean(sect,keep_footer):
+        for x in list(sect):
+            if x.tag in (qn("w:pgBorders"),qn("w:titlePg"),qn("w:pgNumType"),qn("w:type")):
+                sect.remove(x)
+            elif x.tag==qn("w:footerReference"):
+                if not (keep_footer and x.get(qn("w:type"))=="default"): sect.remove(x)
+    clean(front,True); clean(cover,False)
+    def page_num(sect,fmt,start):
+        for x in list(sect):
+            if x.tag==qn("w:pgNumType"): sect.remove(x)
+        n=OxmlElement("w:pgNumType"); n.set(qn("w:fmt"),fmt); n.set(qn("w:start"),str(start))
+        ix=next((i for i,x in enumerate(sect) if x.tag in (qn("w:cols"),qn("w:docGrid"))),len(sect)); sect.insert(ix,n)
+    page_num(front,"lowerRoman",1); page_num(final,"decimal",1)
+    for x in list(final):
+        if x.tag in (qn("w:pgBorders"),qn("w:titlePg")): final.remove(x)
+        elif x.tag==qn("w:footerReference") and x.get(qn("w:type"))=="first": final.remove(x)
+    # Front matter reuses the PAGE footer, with numbering format set by the section.
+    def next_page(sect):
+        n=OxmlElement("w:type"); n.set(qn("w:val"),"nextPage")
+        ix=0
+        while ix<len(sect) and sect[ix].tag==qn("w:footerReference"): ix+=1
+        sect.insert(ix,n)
+    next_page(cover); next_page(front)
+    border=OxmlElement("w:pgBorders"); border.set(qn("w:offsetFrom"),"page"); border.set(qn("w:display"),"allPages")
+    for edge in ("top","left","bottom","right"):
+        x=OxmlElement("w:"+edge); x.set(qn("w:val"),"double"); x.set(qn("w:sz"),"8"); x.set(qn("w:space"),"16"); x.set(qn("w:color"),"1B365D"); border.append(x)
+    ix=next((i for i,x in enumerate(cover) if x.tag in (qn("w:pgNumType"),qn("w:cols"),qn("w:docGrid"))),len(cover)); cover.insert(ix,border)
+    for p,sect in ((cover_break,cover),(body_break,front)):
+        for r in list(p.runs): r._element.getparent().remove(r._element)
+        pp=p._p.get_or_add_pPr()
+        old=pp.find(qn("w:sectPr"))
+        if old is not None: pp.remove(old)
+        pp.append(sect)
+    # Make all table headers repeat and keep each row together across pages.
+    for table in doc.tables:
+        if not table.rows: continue
+        trpr=table.rows[0]._tr.get_or_add_trPr()
+        if trpr.find(qn("w:tblHeader")) is None:
+            x=OxmlElement("w:tblHeader"); x.set(qn("w:val"),"true"); trpr.append(x)
+        for row in table.rows:
+            pr=row._tr.get_or_add_trPr()
+            if pr.find(qn("w:cantSplit")) is None: pr.append(OxmlElement("w:cantSplit"))
+    # Split the long source-architecture table and repeat its header on page two.
+    for table in doc.tables:
+        if not table.rows or table.rows[0].cells[0].text.strip() != "Thành phần / File":
+            continue
+        rows=list(table.rows)
+        split_index=5
+        if len(rows) > split_index:
+            source_tbl=table._tbl
+            continuation=deepcopy(source_tbl)
+            for child in list(continuation):
+                if child.tag == qn("w:tr"):
+                    continuation.remove(child)
+            continuation.append(deepcopy(rows[0]._tr))
+            for row in rows[split_index:]:
+                continuation.append(deepcopy(row._tr))
+                source_tbl.remove(row._tr)
+            page=OxmlElement("w:p")
+            ppr=OxmlElement("w:pPr")
+            ppr.append(OxmlElement("w:pageBreakBefore"))
+            page.append(ppr)
+            source_tbl.addnext(page)
+            page.addnext(continuation)
+        break
+    # The reference uses black title text.
+    for p in doc.paragraphs:
+        if p.text.strip().startswith("ĐỀ TÀI:"):
+            for r in p.runs: r.font.color.rgb=RGBColor(0,0,0)
+    doc.save(str(path))
 
 
 if __name__ == "__main__":
