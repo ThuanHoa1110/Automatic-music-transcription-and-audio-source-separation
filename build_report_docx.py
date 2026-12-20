@@ -14,7 +14,7 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Inches, Pt, RGBColor
@@ -159,6 +159,9 @@ def build_detailed_report() -> None:
     metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
 
     doc = Document()
+    doc.core_properties.author = "Nguyễn Thuận Hòa"
+    doc.core_properties.last_modified_by = "Nguyễn Thuận Hòa"
+    doc.core_properties.title = "Chuyển đổi âm nhạc tự động và tách nguồn âm thanh"
     for sec in doc.sections:
         sec.top_margin = Cm(2.0)
         sec.bottom_margin = Cm(2.0)
@@ -166,58 +169,73 @@ def build_detailed_report() -> None:
         sec.right_margin = Cm(2.0)
 
     # =========================================================
-    # TRANG BÌA
+    # TRANG BÌA — recreated from the supplied academic report sample.
     # =========================================================
-    p_top = doc.add_paragraph()
-    p_top.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    r = p_top.add_run("BÁO CÁO BÀI TẬP LỚN\nMÔN HỌC: XỬ LÝ ÂM THANH VÀ TIẾNG NÓI")
-    r.bold = True
-    r.font.name = "Times New Roman"
-    r.font.size = Pt(14)
+    p_inst = doc.add_paragraph()
+    p_inst.paragraph_format.tab_stops.add_tab_stop(Cm(16), WD_TAB_ALIGNMENT.RIGHT)
+    p_inst.paragraph_format.space_after = Pt(2)
+    for text in ("BỘ GIÁO DỤC VÀ ĐÀO TẠO", "\tBỘ NÔNG NGHIỆP VÀ MÔI TRƯỜNG"):
+        run = p_inst.add_run(text)
+        run.bold = True
+        run.font.name = "Times New Roman"
+        run.font.size = Pt(11)
 
-    p_title = doc.add_paragraph()
-    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_title.paragraph_format.space_before = Pt(36)
-    p_title.paragraph_format.space_after = Pt(12)
-    rt = p_title.add_run(
-        "ĐỀ TÀI:\nCHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG VÀ TÁCH NGUỒN ÂM THANH\n"
-        "(Automatic Music Transcription and Audio Source Separation)"
+    def cover_text(text: str, size: float, *, bold: bool = False, italic: bool = False,
+                   align=WD_ALIGN_PARAGRAPH.CENTER, before: float = 0, after: float = 0):
+        p = doc.add_paragraph()
+        p.alignment = align
+        p.paragraph_format.space_before = Pt(before)
+        p.paragraph_format.space_after = Pt(after)
+        p.paragraph_format.keep_together = True
+        run = p.add_run(text)
+        run.font.name = "Times New Roman"
+        run.font.size = Pt(size)
+        run.bold = bold
+        run.italic = italic
+        run.font.color.rgb = RGBColor(0, 0, 0)
+        return p
+
+    cover_text("TRƯỜNG ĐẠI HỌC THỦY LỢI", 12, bold=True, after=14)
+    logo_path = Path("assets/report_logo_thuyloi.png")
+    if not logo_path.exists():
+        raise FileNotFoundError(f"Required cover logo is missing: {logo_path}")
+    p_logo = doc.add_paragraph()
+    p_logo.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p_logo.paragraph_format.space_after = Pt(20)
+    p_logo.add_run().add_picture(str(logo_path), width=Inches(1.85))
+
+    cover_text("NGUYỄN THUẬN HÒA", 12, after=46)
+    cover_text(
+        "CHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG VÀ TÁCH NGUỒN ÂM THANH",
+        14.5, bold=True, before=0, after=4,
     )
-    rt.bold = True
-    rt.font.name = "Times New Roman"
-    rt.font.size = Pt(16)
-    rt.font.color.rgb = RGBColor(0x1B, 0x36, 0x5D)
-
-    p_ref = doc.add_paragraph()
-    p_ref.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_ref.paragraph_format.space_after = Pt(36)
-    rr = p_ref.add_run(
-        "Tài liệu tham khảo nền tảng: M. D. Plumbley, S. A. Abdallah, J. P. Bello, M. E. Davies, G. Monti, M. B. Sandler (2002),\n"
-        "\"Automatic music transcription and audio source separation\", Cybernetics and Systems, Vol. 33(6), pp. 603–627."
+    cover_text(
+        "(Automatic Music Transcription and Audio Source Separation)",
+        12, italic=True, after=44,
     )
-    rr.italic = True
-    rr.font.name = "Times New Roman"
-    rr.font.size = Pt(12)
-
+    cover_text("BÁO CÁO ĐỒ ÁN MÔN HỌC", 13, bold=True, after=5)
+    cover_text("HỌC PHẦN: XỬ LÝ ÂM THANH VÀ TIẾNG NÓI", 12)
     p_meta = doc.add_paragraph()
     p_meta.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    p_meta.paragraph_format.left_indent = Inches(1.2)
-    p_meta.paragraph_format.line_spacing = 1.5
+    p_meta.paragraph_format.left_indent = Inches(1.25)
+    p_meta.paragraph_format.line_spacing = 1.35
+    p_meta.paragraph_format.space_before = Pt(38)
+    p_meta.paragraph_format.space_after = Pt(0)
     rm = p_meta.add_run(
-        "Giảng viên hướng dẫn: ....................................................\n"
-        "Sinh viên thực hiện:   ....................................................\n"
-        "Mã số sinh viên:       ....................................................\n"
-        "Lớp / Học kỳ:          ...................................................."
+        "Giảng viên hướng dẫn: TS. Nguyễn Trịnh Đông\n"
+        "Sinh viên thực hiện: Nguyễn Thuận Hòa\n"
+        "Mã số sinh viên: 2351260652"
     )
     rm.font.name = "Times New Roman"
-    rm.font.size = Pt(13)
+    rm.font.size = Pt(12)
+    cover_text("HÀ NỘI, NĂM 2026", 12, bold=True, before=119)
 
     doc.add_page_break()
 
     # =========================================================
     # GIỚI THIỆU / MỞ ĐẦU
     # =========================================================
-    add_heading_1(doc, "GIỚI THIỆU / MỞ ĐẦU")
+    add_heading_1(doc, "MỞ ĐẦU")
     add_body(
         doc,
         "Trong đời sống hàng ngày, tín hiệu âm thanh mà tai người tiếp nhận hiếm khi đến từ một nguồn đơn lẻ mà thường là "
@@ -255,9 +273,9 @@ def build_detailed_report() -> None:
     # =========================================================
     # CHƯƠNG 1: CƠ SỞ LÝ THUYẾT
     # =========================================================
-    add_heading_1(doc, "CHƯƠNG 1: CƠ SỞ LÝ THUYẾT")
+    add_heading_1(doc, "CHƯƠNG 1. CƠ SỞ LÝ THUYẾT")
 
-    add_heading_2(doc, "1.1 Đặt vấn đề: Tại sao làm đề tài")
+    add_heading_2(doc, "1.1. Đặt vấn đề: Tại sao làm đề tài")
     add_bullet(
         doc,
         "Ký âm tự động và tách nguồn âm thanh có ứng dụng trực tiếp trong nhiều bài toán công nghiệp: chuyển bản thu âm thành "
@@ -282,7 +300,7 @@ def build_detailed_report() -> None:
         "Lý do kết hợp hai bài toán: ",
     )
 
-    add_heading_2(doc, "1.2 Phân tích cảnh thính giác tính toán (CASA) và Biểu diễn tín hiệu âm thanh")
+    add_heading_2(doc, "1.2. Phân tích cảnh thính giác tính toán (CASA) và Biểu diễn tín hiệu âm thanh")
     add_body(
         doc,
         "Phân tích cảnh thính giác tính toán (Computational Auditory Scene Analysis — CASA), khởi nguồn từ công trình của Bregman (1990), "
@@ -309,8 +327,8 @@ def build_detailed_report() -> None:
         "thể hiện phân bố năng lượng theo tần số, còn ∠X(k,m) lưu thông tin pha phục vụ tái tạo tín hiệu qua biến đổi ngược ISTFT."
     )
 
-    add_heading_2(doc, "1.3 Lý thuyết Tách nguồn âm thanh (Audio Source Separation)")
-    add_heading_3(doc, "1.3.1 Tách mù nguồn âm thanh đa kênh bằng ICA (Blind Source Separation)")
+    add_heading_2(doc, "1.3. Lý thuyết Tách nguồn âm thanh (Audio Source Separation)")
+    add_heading_3(doc, "1.3.1. Tách mù nguồn âm thanh đa kênh bằng ICA (Blind Source Separation)")
     add_body(
         doc,
         "Bài toán tách mù nguồn (Blind Source Separation — BSS) giả định có n micro thu được n tín hiệu trộn x(t) = [x1(t),...,xn(t)]^T "
@@ -332,7 +350,7 @@ def build_detailed_report() -> None:
         "nhiều bài toán tách song song trên từng băng tần X(ω) = F(ω)·S(ω) dễ gặp lỗi hoán vị chéo giữa các băng tần."
     )
 
-    add_heading_3(doc, "1.3.2 Tách nguồn đơn kênh bằng Multiple-Cause Model / Sparse Coding (NMF)")
+    add_heading_3(doc, "1.3.2. Tách nguồn đơn kênh bằng Multiple-Cause Model / Sparse Coding (NMF)")
     add_body(
         doc,
         "Khi chỉ có 1 kênh thu (mono), ICA cổ điển không đủ số phương trình để tách trực tiếp. Kế thừa mô hình Multiple-Cause Model "
@@ -346,8 +364,8 @@ def build_detailed_report() -> None:
         "của âm nhạc: năng lượng các nguồn cộng tính trên phổ và tại mỗi thời điểm chỉ có một số ít nốt hoặc nguồn âm hoạt động."
     )
 
-    add_heading_2(doc, "1.4 Lý thuyết Chuyển đổi âm nhạc tự động (Automatic Music Transcription)")
-    add_heading_3(doc, "1.4.1 Monophonic AMT: Tự tương quan, Onset Detector và Collector")
+    add_heading_2(doc, "1.4. Lý thuyết Chuyển đổi âm nhạc tự động (Automatic Music Transcription)")
+    add_heading_3(doc, "1.4.1. Monophonic AMT: Tự tương quan, Onset Detector và Collector")
     add_body(
         doc,
         "Theo mục Monophonic Transcription của Plumbley et al. (2002), tín hiệu đơn âm được chia thành các khung N = 4096 mẫu và tính "
@@ -369,7 +387,7 @@ def build_detailed_report() -> None:
         "như thời lượng nốt tối thiểu 100 ms, ngắt nốt khi có onset mới hoặc khi đường bao âm lượng rơi xuống dưới ngưỡng nghe thấy."
     )
 
-    add_heading_3(doc, "1.4.2 Polyphonic AMT: Thách thức họa âm chồng lấn và Sparse Coding")
+    add_heading_3(doc, "1.4.2. Polyphonic AMT: Thách thức họa âm chồng lấn và Sparse Coding")
     add_body(
         doc,
         "Với nhạc đa âm, tín hiệu tổng hợp không còn lặp lại theo một chu kỳ duy nhất nên Autocorrelation không còn phù hợp. "
@@ -382,32 +400,32 @@ def build_detailed_report() -> None:
     # =========================================================
     # CHƯƠNG 2: GIẢI PHÁP
     # =========================================================
-    add_heading_1(doc, "CHƯƠNG 2: GIẢI PHÁP TÁCH NGUỒN ÂM THANH VÀ CHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG")
+    add_heading_1(doc, "CHƯƠNG 2. GIẢI PHÁP TÁCH NGUỒN ÂM THANH VÀ CHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG")
 
-    add_heading_2(doc, "2.1 Giải pháp Tách nguồn âm thanh")
-    add_heading_3(doc, "2.1.1 Tách nguồn đa kênh bằng FastICA (src/separation_ica.py)")
+    add_heading_2(doc, "2.1. Giải pháp Tách nguồn âm thanh")
+    add_heading_3(doc, "2.1.1. Tách nguồn đa kênh bằng FastICA (src/separation_ica.py)")
     add_bullet(doc, "Chuẩn hóa 0-trung bình trên từng kênh thu và tính ma trận làm trắng Z = V·X_centered qua phân rã trị riêng hiệp phương sai cov(X).", "Bước 1 — Centering & Whitening: ")
     add_bullet(doc, "Áp dụng thuật toán FastICA tối đa hóa tính phi Gauss (hàm tương phản logcosh) để tìm ma trận tách W và thu về các nguồn ước lượng độc lập.", "Bước 2 — Tối ưu độc lập thống kê: ")
     add_bullet(doc, "Trong bước đánh giá định lượng, hệ thống dùng hàm align_sources_to_reference() tính tương quan Pearson chéo để giải quyết bất định hoán vị và dấu của ICA.", "Bước 3 — Khử bất định đánh giá: ")
 
-    add_heading_3(doc, "2.1.2 Tách nguồn đơn kênh bằng Sparse NMF + Wiener Soft Mask (src/separation_nmf.py)")
+    add_heading_3(doc, "2.1.2. Tách nguồn đơn kênh bằng Sparse NMF + Wiener Soft Mask (src/separation_nmf.py)")
     add_bullet(doc, "Biến đổi tín hiệu hỗn hợp đơn kênh qua STFT (n_fft = 2048, hop_length = 512, cửa sổ Hann), tách riêng phổ biên độ V = |X| và phổ pha ∠X.", "Bước 1 — Biến đổi STFT: ")
     add_bullet(doc, "Phân rã V ≈ W·H với K = 20 thành phần bằng hàm mất mát Kullback–Leibler (phù hợp với dữ liệu phổ âm thanh) kết hợp chuẩn hóa thưa L1/L2 (l1_ratio = 0.5, alpha_H = 0.05).", "Bước 2 — Phân rã Sparse NMF: ")
     add_bullet(doc, "Tính trọng tâm phổ (Spectral Centroid) cho từng vector cơ sở W[:, k] để tự động phân cụm các thành phần thuộc nguồn tần số cao (ví dụ kèn/giai điệu) và nguồn tần số thấp/trung (giọng đọc/đệm) dựa trên ngưỡng tách f_split.", "Bước 3 — Gom nhóm theo Spectral Centroid: ")
     add_bullet(doc, "Tính mặt nạ mềm Wiener bảo toàn năng lượng và kết hợp pha gốc của hỗn hợp trước khi biến đổi ngược ISTFT:", "Bước 4 — Wiener Soft Mask & Tái tạo ISTFT: ")
     add_equation(doc, "M_high = (W_high·H_high) / (W_high·H_high + W_low·H_low + ε),    X̂_high = M_high ⊙ V ⊙ e^{ j∠X }")
 
-    add_heading_2(doc, "2.2 Giải pháp Chuyển đổi âm nhạc tự động và Pipeline kết hợp")
-    add_heading_3(doc, "2.2.1 Monophonic AMT: Autocorrelation + HFC Onset + Collector (src/amt_monophonic.py)")
+    add_heading_2(doc, "2.2. Giải pháp Chuyển đổi âm nhạc tự động và Pipeline kết hợp")
+    add_heading_3(doc, "2.2.1. Monophonic AMT: Autocorrelation + HFC Onset + Collector (src/amt_monophonic.py)")
     add_bullet(doc, "Chia tín hiệu thành các khung N = 4096 mẫu (hop_length = 512), nhân cửa sổ Hann. Tính hàm tự tương quan chuẩn hóa qua FFT, đặt ngưỡng f_min = 65 Hz, f_max = 1200 Hz để chặn vùng trễ nhỏ τ < fs/1200. Dùng nội suy parabol quanh đỉnh τ_max nhằm đạt độ phân giải tần số dưới mức 1 mẫu.", "Ước lượng cao độ (Pitch Tracking): ")
     add_bullet(doc, "Tính năng lượng trọng số cao tần HFC(m) = ∑ (f_k / (fs/2)) · |X(k,m)|^2, lấy sai phân dương của log(1 + HFC) và tìm đỉnh cục bộ vượt ngưỡng động để xác định chính xác thời điểm bắt đầu nốt.", "Phát hiện khởi đầu nốt (HFC Onset Detector): ")
     add_bullet(doc, "Kết hợp đường cao độ, điểm onset và đường bao RMS (ngưỡng im lặng -38 dB). Mọi phân đoạn ngắn hơn min_note_duration = 0.10 s bị loại bỏ; trong mỗi đoạn nốt, lấy trung vị cao độ để chống trôi cao độ cuối nốt (pitch drift) và xuất ra tệp .mid qua thư viện pretty_midi.", "Bộ tổng hợp (Collector): ")
 
-    add_heading_3(doc, "2.2.2 Polyphonic AMT: Sparse Harmonic NMF (src/amt_polyphonic.py)")
+    add_heading_3(doc, "2.2.2. Polyphonic AMT: Sparse Harmonic NMF (src/amt_polyphonic.py)")
     add_bullet(doc, "Xây dựng từ điển cơ sở W gồm 49 mẫu phổ họa âm chuẩn tương ứng dải nốt MIDI 36–84 (C2–C6). Mỗi cột mẫu gồm 6 họa âm với độ rộng băng tần mở rộng theo thang bán cung (0.25 semitone). Việc cố định từ điển W theo cao độ MIDI giúp loại bỏ hoàn toàn bài toán hoán vị nhãn nốt như Plumbley et al. (tr. 15) đã gặp phải.", "Từ điển họa âm W: ")
     add_bullet(doc, "Cập nhật nhân ma trận kích hoạt H theo quy tắc tối ưu D_KL(V || W·H) + λ1·||H||_1 với λ1 = 0.18 trong 150 vòng lặp, sau đó chuẩn hóa và giải mã piano-roll với ngưỡng 0.24 và thời lượng tối thiểu 0.10 s thành các nốt MIDI đa âm.", "Giải mã Piano-roll: ")
 
-    add_heading_3(doc, "2.2.3 Pipeline kết hợp (Source Separation → AMT)")
+    add_heading_3(doc, "2.2.3. Pipeline kết hợp (Source Separation → AMT)")
     add_body(
         doc,
         "Đối với bản thu hỗn hợp đơn kênh chứa đồng thời nhạc cụ giai điệu và nguồn âm gây nhiễu (như giọng nói hoặc nhạc cụ đệm), "
@@ -418,9 +436,9 @@ def build_detailed_report() -> None:
     # =========================================================
     # CHƯƠNG 3: THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM
     # =========================================================
-    add_heading_1(doc, "CHƯƠNG 3: THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM")
+    add_heading_1(doc, "CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM")
 
-    add_heading_2(doc, "3.1 Thiết kế kiến trúc hệ thống và Môi trường cài đặt")
+    add_heading_2(doc, "3.1. Thiết kế kiến trúc hệ thống và Môi trường cài đặt")
     add_body(
         doc,
         "Hệ thống được thiết kế theo kiến trúc module hóa 3 tầng: "
@@ -451,7 +469,7 @@ def build_detailed_report() -> None:
         center_from_col=2,
     )
 
-    add_heading_2(doc, "3.2 Dữ liệu thử nghiệm và Chỉ số đánh giá")
+    add_heading_2(doc, "3.2. Dữ liệu thử nghiệm và Chỉ số đánh giá")
     add_body(
         doc,
         "Collector lấy các đoạn nguồn từ ví dụ âm thanh mở của librosa vào data/real/. Bộ dữ liệu gồm 2 đoạn đơn âm, 3 đoạn đa âm, "
@@ -469,7 +487,7 @@ def build_detailed_report() -> None:
         "(ii) Với AMT: Precision, Recall, F1-score ở mức nốt (sai số thời điểm onset ±80 ms, khớp cao độ MIDI) và Average Overlap (độ chồng lấp thời lượng nốt)."
     )
 
-    add_heading_2(doc, "3.3 Kết quả thực nghiệm nhiều mẫu và Phân tích lỗi")
+    add_heading_2(doc, "3.3. Kết quả thực nghiệm nhiều mẫu và Phân tích lỗi")
 
     ica = metrics["real_ica_mean"]
     nmf = metrics["real_nmf_mean"]
@@ -535,7 +553,7 @@ def build_detailed_report() -> None:
     # =========================================================
     # KẾT LUẬN
     # =========================================================
-    add_heading_1(doc, "KẾT LUẬN")
+    add_heading_1(doc, "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN")
     add_body(
         doc,
         "Đề tài đã nghiên cứu có hệ thống cơ sở lý thuyết từ công trình nền tảng của Plumbley et al. (2002) và xây dựng hoàn chỉnh "
@@ -590,7 +608,7 @@ def apply_reference_layout(path):
     from docx.shared import Cm,Pt,RGBColor
     from docx.oxml import OxmlElement
     from docx.oxml.ns import qn
-    d=Document(str(path)); intro=next(p for p in d.paragraphs if p.text.strip()=="GIỚI THIỆU / MỞ ĐẦU")
+    d=Document(str(path)); intro=next(p for p in d.paragraphs if p.text.strip()=="MỞ ĐẦU")
     def before(s=""): return intro.insert_paragraph_before(s)
     def title(s):
         p=before(s); p.paragraph_format.space_before=Pt(6); p.paragraph_format.space_after=Pt(10); p.paragraph_format.keep_with_next=True
@@ -623,10 +641,10 @@ def apply_reference_layout(path):
     for s in ["AMT: Chuyển đổi âm nhạc tự động.","BSS: Tách mù nguồn âm thanh.","F0: Tần số cơ bản.","HFC: Nội dung năng lượng tần số cao dùng phát hiện onset.","ICA: Phân tích thành phần độc lập.","ISTFT: Biến đổi Fourier ngắn hạn ngược.","MIDI: Định dạng biểu diễn nốt và sự kiện âm nhạc.","NMF: Phân rã ma trận không âm.","SDR / SIR / SAR: Tỷ số méo, nhiễu chéo và tạp âm nhân tạo.","STFT: Biến đổi Fourier ngắn hạn."]: item(s)
     br()
     for s in d.sections:
-        s.page_width=Cm(21); s.page_height=Cm(29.7); s.top_margin=Cm(2.5); s.bottom_margin=Cm(2.5); s.left_margin=Cm(2.5); s.right_margin=Cm(2.5); s.footer_distance=Cm(1.25)
+        s.page_width=Cm(21); s.page_height=Cm(29.7); s.top_margin=Cm(2.5); s.bottom_margin=Cm(2.5); s.left_margin=Cm(3.0); s.right_margin=Cm(2.0); s.footer_distance=Cm(1.25)
     for p in d.paragraphs:
         t=p.text.strip()
-        level=1 if t in ("GIỚI THIỆU / MỞ ĐẦU","KẾT LUẬN","TÀI LIỆU THAM KHẢO") or t.startswith("CHƯƠNG ") else 3 if re.match(r"^\d+\.\d+\.\d+",t) else 2 if re.match(r"^\d+\.\d+",t) else 0
+        level=1 if t in ("MỞ ĐẦU","KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN","TÀI LIỆU THAM KHẢO") or t.startswith("CHƯƠNG ") else 3 if re.match(r"^\d+\.\d+\.\d+",t) else 2 if re.match(r"^\d+\.\d+",t) else 0
         if level:
             p.style="Heading "+str(level); p.paragraph_format.keep_with_next=True
             for r in p.runs: r.font.name="Times New Roman"; r.font.size=Pt(15 if level==1 else 13.5 if level==2 else 13); r.bold=True; r.italic=level==3; r.font.color.rgb=RGBColor(0,0,0)
@@ -670,30 +688,43 @@ def apply_template_finish(path):
         tab(p); r=p.add_run(text); r.font.name="Times New Roman"; r.font.size=Pt(11.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
         r=p.add_run("\t"+str(page)); r.font.name="Times New Roman"; r.font.size=Pt(11.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
     ps=doc.paragraphs
-    intro=next(p for p in ps if p.text.strip()=="GIỚI THIỆU / MỞ ĐẦU")
+    intro=next(p for p in ps if p.text.strip()=="MỞ ĐẦU")
     breaks=[p for p in ps if p._p.xpath('.//w:br[@w:type="page"]')]
     if len(breaks)<2: raise RuntimeError("Expected cover and body page breaks")
     cover_break=breaks[0]; body_break=breaks[-1]
 
     toc=next(p for p in ps if p.text.strip().startswith("Mục lục tự cập nhật"))
     toc_entries=[
-      ("MỞ ĐẦU",1,True),("CHƯƠNG 1: CƠ SỞ LÝ THUYẾT",2,True),
-      ("1.1 Đặt vấn đề: Tại sao làm đề tài",2,False),("1.2 Phân tích cảnh thính giác tính toán và biểu diễn tín hiệu",2,False),
-      ("1.3 Lý thuyết tách nguồn âm thanh",3,False),("1.3.1 Tách mù nguồn đa kênh bằng ICA",3,False),
-      ("1.3.2 Tách nguồn đơn kênh bằng NMF",3,False),("1.4 Lý thuyết chuyển đổi âm nhạc tự động",4,False),
-      ("1.4.1 AMT đơn âm",4,False),("1.4.2 AMT đa âm",4,False),
-      ("CHƯƠNG 2: GIẢI PHÁP TÁCH NGUỒN VÀ AMT",5,True),("2.1 Giải pháp tách nguồn âm thanh",5,False),
-      ("2.1.1 Tách đa kênh bằng FastICA",5,False),("2.1.2 Tách đơn kênh bằng Sparse NMF và Wiener mask",5,False),
-      ("2.2 Giải pháp AMT và pipeline kết hợp",6,False),("2.2.1 Monophonic AMT",6,False),
-      ("2.2.2 Polyphonic AMT",6,False),("2.2.3 Pipeline kết hợp",6,False),
-      ("CHƯƠNG 3: THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM",7,True),("3.1 Kiến trúc hệ thống và môi trường cài đặt",7,False),
-      ("3.2 Dữ liệu thử nghiệm và chỉ số đánh giá",8,False),("3.3 Kết quả thực nghiệm và phân tích lỗi",8,False),
-      ("KẾT LUẬN",12,True),("TÀI LIỆU THAM KHẢO",13,True)]
+      ("MỞ ĐẦU",1,0),
+      ("CHƯƠNG 1. CƠ SỞ LÝ THUYẾT",2,0),
+      ("1.1. Đặt vấn đề: Tại sao làm đề tài",2,1),
+      ("1.2. Phân tích cảnh thính giác tính toán (CASA) và Biểu diễn tín hiệu âm thanh",2,1),
+      ("1.3. Lý thuyết Tách nguồn âm thanh (Audio Source Separation)",3,1),
+      ("1.3.1. Tách mù nguồn âm thanh đa kênh bằng ICA (Blind Source Separation)",3,2),
+      ("1.3.2. Tách nguồn đơn kênh bằng Multiple-Cause Model / Sparse Coding (NMF)",3,2),
+      ("1.4. Lý thuyết Chuyển đổi âm nhạc tự động (Automatic Music Transcription)",4,1),
+      ("1.4.1. Monophonic AMT: Tự tương quan, Onset Detector và Collector",4,2),
+      ("1.4.2. Polyphonic AMT: Thách thức họa âm chồng lấn và Sparse Coding",4,2),
+      ("CHƯƠNG 2. GIẢI PHÁP TÁCH NGUỒN ÂM THANH VÀ CHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG",5,0),
+      ("2.1. Giải pháp Tách nguồn âm thanh",5,1),
+      ("2.1.1. Tách nguồn đa kênh bằng FastICA (src/separation_ica.py)",5,2),
+      ("2.1.2. Tách nguồn đơn kênh bằng Sparse NMF + Wiener Soft Mask (src/separation_nmf.py)",5,2),
+      ("2.2. Giải pháp Chuyển đổi âm nhạc tự động và Pipeline kết hợp",6,1),
+      ("2.2.1. Monophonic AMT: Autocorrelation + HFC Onset + Collector (src/amt_monophonic.py)",6,2),
+      ("2.2.2. Polyphonic AMT: Sparse Harmonic NMF (src/amt_polyphonic.py)",6,2),
+      ("2.2.3. Pipeline kết hợp (Source Separation → AMT)",6,2),
+      ("CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM",7,0),
+      ("3.1. Thiết kế kiến trúc hệ thống và Môi trường cài đặt",7,1),
+      ("3.2. Dữ liệu thử nghiệm và Chỉ số đánh giá",8,1),
+      ("3.3. Kết quả thực nghiệm nhiều mẫu và Phân tích lỗi",8,1),
+      ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN",12,0),
+      ("TÀI LIỆU THAM KHẢO",13,0),
+    ]
     toc.clear(); toc.paragraph_format.line_spacing=1.1; toc.paragraph_format.space_after=Pt(1)
-    for i,(label,page,bold) in enumerate(toc_entries):
+    for i,(label,page,depth) in enumerate(toc_entries):
         if i: toc.add_run().add_break()
-        r=toc.add_run(label); r.font.name="Times New Roman"; r.font.size=Pt(10.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
-        r=toc.add_run("\t"+str(page)); r.font.name="Times New Roman"; r.font.size=Pt(10.5); r.bold=bold; r.font.color.rgb=RGBColor(0,0,0)
+        r=toc.add_run("     "*depth+label); r.font.name="Times New Roman"; r.font.size=Pt(10.5); r.bold=False; r.font.color.rgb=RGBColor(0,0,0)
+        r=toc.add_run("\t"+str(page)); r.font.name="Times New Roman"; r.font.size=Pt(10.5); r.bold=False; r.font.color.rgb=RGBColor(0,0,0)
     tab(toc)
 
     refs={"Hình 1":7,"Hình 2":9,"Hình 3":10,"Hình 4":10,"Hình 5":10,"Hình 6":11,"Hình 7":11,"Hình 8":12,
@@ -732,7 +763,7 @@ def apply_template_finish(path):
     next_page(cover); next_page(front)
     border=OxmlElement("w:pgBorders"); border.set(qn("w:offsetFrom"),"page"); border.set(qn("w:display"),"allPages")
     for edge in ("top","left","bottom","right"):
-        x=OxmlElement("w:"+edge); x.set(qn("w:val"),"double"); x.set(qn("w:sz"),"8"); x.set(qn("w:space"),"16"); x.set(qn("w:color"),"1B365D"); border.append(x)
+        x=OxmlElement("w:"+edge); x.set(qn("w:val"),"double"); x.set(qn("w:sz"),"8"); x.set(qn("w:space"),"26"); x.set(qn("w:color"),"1B365D"); border.append(x)
     ix=next((i for i,x in enumerate(cover) if x.tag in (qn("w:pgNumType"),qn("w:cols"),qn("w:docGrid"))),len(cover)); cover.insert(ix,border)
     for p,sect in ((cover_break,cover),(body_break,front)):
         for r in list(p.runs): r._element.getparent().remove(r._element)
@@ -754,7 +785,7 @@ def apply_template_finish(path):
         if not table.rows or table.rows[0].cells[0].text.strip() != "Thành phần / File":
             continue
         rows=list(table.rows)
-        split_index=5
+        split_index=3
         if len(rows) > split_index:
             source_tbl=table._tbl
             continuation=deepcopy(source_tbl)
