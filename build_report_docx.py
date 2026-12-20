@@ -1,5 +1,5 @@
 """
-Generate the comprehensive, detailed academic Word (.docx) report `BaoCao_BTL_ChiTiet.docx`
+Generate the comprehensive, detailed academic Word (.docx) report `BaoCao_DoAn.docx`
 strictly following the blackboard structure:
 - Giới thiệu / Mở đầu
 - Chương 1: Cơ sở lý thuyết (1.1 - 1.4)
@@ -740,7 +740,7 @@ def build_detailed_report() -> None:
     caption=next(p for p in doc.paragraphs if p.text.strip().startswith("Bảng B.1:"))
     caption._p.addnext(appendix_table._tbl)
 
-    out_docx = Path(os.environ.get("REPORT_OUTPUT_PATH", "BaoCao_BTL_ChiTiet.docx"))
+    out_docx = Path(os.environ.get("REPORT_OUTPUT_PATH", "BaoCao_DoAn.docx"))
     doc.save(str(out_docx))
     apply_reference_layout(out_docx)
     apply_template_finish(out_docx)

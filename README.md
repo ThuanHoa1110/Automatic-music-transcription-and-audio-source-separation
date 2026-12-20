@@ -72,7 +72,13 @@ Tạo báo cáo Word cập nhật từ kết quả đã có:
 python build_report_docx.py
 ```
 
-Script báo cáo ghi ra bản chính `BaoCao_BTL_ChiTiet.docx`.
+Script báo cáo ghi ra bản chính `BaoCao_DoAn.docx`. Báo cáo đã xuất PDF nằm tại `BaoCao_DoAn.pdf`. Bộ slide bảo vệ chi tiết nằm tại `Slide_Bao_Ve_Do_An_AMT_BSS.pptx`.
+
+## Báo cáo và trình bày
+
+- `BaoCao_DoAn.docx`: báo cáo chính của đồ án.
+- `BaoCao_DoAn.pdf`: bản PDF của báo cáo.
+- `Slide_Bao_Ve_Do_An_AMT_BSS.pptx`: slide bảo vệ 18 trang, có ghi chú lời dẫn.
 
 ## Đầu ra
 
