@@ -414,6 +414,9 @@ def build_detailed_report() -> None:
     add_heading_3(doc, "1.4.4. Các chỉ số đánh giá và cách diễn giải")
     add_body(doc, "Precision là tỷ lệ nốt dự đoán được ghép đúng trong tổng nốt dự đoán; Recall là tỷ lệ nốt tham chiếu được tìm thấy; F1 là trung bình điều hòa của Precision và Recall. Trong mã đánh giá, một cặp nốt phải có cao độ trùng nhau và onset nằm trong dung sai 80 ms mới được tính là khớp. Average Overlap phản ánh phần giao thời lượng của các cặp nốt được ghép. Các chỉ số này phụ thuộc vào chính bộ tạo tham chiếu và quy tắc ghép nốt, vì vậy cần đọc cùng mô tả giao thức thay vì diễn giải như độ chính xác tuyệt đối.")
     add_body(doc, "SDR gộp ảnh hưởng của méo, nhiễu còn sót và nhiễu chéo; SIR tập trung vào mức nhiễu từ các nguồn khác; SAR phản ánh phần méo/tạp âm nhân tạo. Giá trị cao hơn thường cho thấy kết quả gần tham chiếu hơn trong giao thức đánh giá đang dùng. Tuy nhiên, điểm số rất cao trên tín hiệu trộn tổng hợp có thể đến từ phép trộn dễ nghịch đảo và căn chỉnh tham chiếu, không tự động chứng minh khả năng tách trong phòng có vang.")
+    add_heading_3(doc, "1.4.5. Lấy mẫu, cửa sổ và độ phân giải STFT")
+    add_body(doc, "Tần số lấy mẫu quy định giới hạn Nyquist bằng một nửa tần số lấy mẫu; mọi thành phần cao hơn phải được loại trước khi giảm tần số để tránh chồng phổ. Collector chuẩn hóa các ví dụ về 22.050 Hz, đủ biểu diễn dải tần hữu ích của các track trong bộ thử nghiệm. Khi một tín hiệu stereo được chuyển thành mono bằng trung bình kênh trong giao diện, phép cộng có thể làm suy giảm thành phần ngược pha; đây là quyết định tiện dụng cho AMT chứ không phải thao tác bảo toàn mọi thông tin không gian.")
+    add_body(doc, "Với STFT có độ dài FFT N, khoảng cách giữa các bin xấp xỉ fs/N. Cửa sổ Hann giảm rò rỉ phổ nhưng làm năng lượng của một thành phần phân tán qua các bin lân cận; việc chuẩn hóa phổ và lựa chọn ngưỡng cần tính đến hiệu ứng đó. Hop nhỏ làm tăng số frame và độ phân giải định vị onset, nhưng khiến NMF phải xử lý ma trận H lớn hơn. Các cấu hình 2048/512 cho NMF tách nguồn và 4096/512 trong AMT phản ánh ưu tiên khác nhau giữa tốc độ và khả năng phân biệt phổ.")
 
     # =========================================================
     # CHƯƠNG 2: GIẢI PHÁP
@@ -469,6 +472,10 @@ def build_detailed_report() -> None:
     add_heading_3(doc, "2.3.3. ICA hai kênh và dữ liệu đầu vào")
     add_body(doc, "Thẻ ICA cho phép chọn một cặp mẫu đã có hoặc tải hai WAV tương ứng với hai kênh quan sát. Hai mảng đầu vào cần có độ dài phù hợp để tạo ma trận hai kênh trước khi gọi FastICA. Đầu ra được biểu diễn bằng âm thanh trước/sau tách và các thông tin trực quan tương ứng. Với dữ liệu mẫu, ứng dụng ghi rõ đây là hỗn hợp mô phỏng; đối với tệp người dùng tải lên, thứ tự nguồn đầu ra vẫn không được xác định trước do bất định hoán vị của ICA.")
     add_body(doc, "Các đoạn mẫu được cache sau lần chuẩn bị đầu tiên nhằm tránh tải lại trong mỗi lượt tương tác. Nếu data/real chưa có, giao diện đưa ra nút tạo dữ liệu mẫu và thông báo lần chạy đầu có thể cần mạng. Việc xử lý ngoại lệ khi đọc WAV giúp tránh dừng toàn ứng dụng khi tệp sai định dạng. Các bước này làm demo dễ dùng hơn, nhưng giới hạn dung lượng tải lên, thời gian tính toán và khả năng chạy trên hosting miễn phí vẫn phụ thuộc môi trường triển khai.")
+    add_heading_2(doc, "2.4. Độ phức tạp tính toán và tiêu chí kiểm soát đầu ra")
+    add_body(doc, "Với L frame và N mẫu mỗi frame, FFT từng frame có chi phí xấp xỉ O(LN log N). Autocorrelation dùng FFT giúp tránh tính trực tiếp tổng tích trên mọi độ trễ; HFC lại cần phổ cho từng frame nhưng chỉ tổng hợp theo trục tần số. NMF lặp cập nhật H và W trên ma trận F×T với K thành phần, nên chi phí tăng theo số bin, số frame, K và số vòng lặp. Điều này giải thích vì sao giới hạn thời lượng 12 giây và cố định cấu hình giúp lượt chạy nghiên cứu lặp lại được.")
+    add_body(doc, "FastICA cũng lặp cập nhật các thành phần theo số mẫu; với hai kênh, phần ma trận nhỏ nhưng xử lý toàn bộ chuỗi có thể tiêu tốn bộ nhớ đáng kể nếu tăng thời lượng. Giao diện dùng nút bấm rõ ràng để chỉ chạy khi người dùng yêu cầu, còn cache dữ liệu mẫu tránh lặp thao tác tải. Phiên bản hiện tại chưa triển khai hàng đợi hay xử lý nền cho tệp dài, do đó thời gian phản hồi phụ thuộc nền tảng và kích thước tín hiệu.")
+    add_body(doc, "Các kiểm tra đầu ra nên gồm: không có NaN/Inf sau tách; thời lượng nguồn ước lượng khớp hỗn hợp; file MIDI mở được và chứa sự kiện; các bảng metrics ghi đủ cặp; và tên track được giữ xuyên suốt các bước. Những kiểm tra này giúp phân biệt lỗi thuật toán với lỗi dữ liệu hoặc lưu tệp. Trong các phép so sánh, mọi chỉ số cần gắn với đúng nguồn tham chiếu, thứ tự kênh, tỷ lệ chuẩn hóa và đơn vị thời gian.")
 
     # =========================================================
     # CHƯƠNG 3: THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM
@@ -600,6 +607,18 @@ def build_detailed_report() -> None:
     add_body(doc, "Thử nghiệm hiện chưa có tập kiểm định độc lập, chưa báo cáo khoảng tin cậy và chỉ dùng số lượng cặp nhỏ. Nốt tham chiếu cho so sánh trước/sau được bộ AMT tạo từ nguồn sạch, nên lỗi của chính bộ AMT có thể được kế thừa vào cả tham chiếu lẫn phép đo. Cần xem các bảng như mô tả định lượng cho bộ mẫu cụ thể, không khái quát trực tiếp ra mọi thể loại nhạc hoặc tình huống thu.")
     add_heading_3(doc, "3.3.5. Đề xuất thí nghiệm mở rộng")
     add_body(doc, "Một bước mở rộng có thể bổ sung MIDI gán nhãn thủ công cho từng đoạn, tách tập điều chỉnh tham số và tập đánh giá cuối, rồi báo cáo kết quả theo từng track cùng độ biến thiên. Với NMF nên khảo sát K, penalty và ngưỡng phân nhóm theo lưới cấu hình, đồng thời thêm baseline không tách và baseline tách phổ đơn giản. Với ICA nên thay đổi ma trận trộn, mức vang, nhiễu nền và vị trí nguồn. Các thay đổi này sẽ làm rõ hệ thống cải thiện trong điều kiện nào và thất bại ở đâu.")
+    add_heading_3(doc, "3.3.6. Kết quả theo từng cặp nguồn")
+    add_body(doc, "Bảng 5 phân tách các phép đo trung bình theo cặp để tránh che khuất khác biệt giữa các hỗn hợp. Với ICA, các con số được tính sau căn chỉnh permutation và sign với nguồn tham chiếu. Với NMF, bảng ghép chất lượng tách âm thanh và F1 của nhánh AMT trước/sau tách để quan sát liệu cải thiện phổ có đi cùng cải thiện đồng thuận nốt hay không.")
+    add_body(doc, "Bảng 5: Chỉ số tách nguồn và F1 AMT theo từng cặp thử nghiệm.")
+    doc.paragraphs[-1].paragraph_format.keep_with_next=True
+    add_styled_table(
+        doc,
+        ["Nhánh / cặp", "SDR (dB)", "SIR (dB)", "SAR (dB)", "F1 trước → sau"],
+        [[item["pair"],f"{item['SDR_mean']:.2f}",f"{item['SIR_mean']:.2f}",f"{item['SAR_mean']:.2f}","—"] for item in metrics["real_ica_list"]] +
+        [[item["pair"],f"{item['separation']['SDR_mean']:.2f}",f"{item['separation']['SIR_mean']:.2f}",f"{item['separation']['SAR_mean']:.2f}",f"{item['amt_before']['f1']*100:.2f}% → {item['amt_after']['f1']*100:.2f}%"] for item in metrics["real_nmf_list"]],
+    )
+    add_body(doc, "Ở các cặp ICA, SDR thấp nhất nằm ở Choice + Libri3, trong khi SIR của cặp này cũng thấp hơn hai cặp còn lại. Trong nhóm NMF, cặp Drese2 + Libri1 có SDR và SIR cao hơn rõ rệt so với Sweetwaltz + Fishin; F1 sau tách cũng cao hơn. Xu hướng cùng chiều này phù hợp với giả thuyết rằng việc phân nhóm phổ dễ hơn khi nguồn mục tiêu và nhiễu có đặc trưng phân biệt, nhưng chỉ có hai cặp NMF nên chưa đủ để thiết lập quan hệ tổng quát giữa SDR và F1.")
+    add_body(doc, "Các phép đo của ICA cao hơn đáng kể so với NMF trong bảng này, song hai thí nghiệm khác nhau về số kênh và cách tạo hỗn hợp. Không nên xếp hạng trực tiếp hai thuật toán như cùng một bài toán: ICA biết hai quan sát cho hai nguồn trong mô hình tuyến tính, còn NMF phải chia một phổ quan sát thành nhóm dựa trên cấu trúc phổ. Mỗi điểm số chỉ có ý nghĩa cùng với giả thiết và giao thức của nhánh tương ứng.")
 
     add_heading_1(doc, "PHỤ LỤC A. QUY TRÌNH THUẬT TOÁN VÀ KIỂM TRA KẾT QUẢ")
     add_body(doc, "Phụ lục tóm tắt trình tự xử lý ở mức triển khai để người đọc có thể lần theo mã nguồn. Các bước dưới đây mô tả luồng của phiên bản hiện tại, không thay thế chi tiết hàm trong các tệp src.")
@@ -630,6 +649,26 @@ def build_detailed_report() -> None:
         "Với phép đánh giá có tham chiếu, kiểm tra thứ tự nguồn, dấu, căn chỉnh thời gian và quy tắc ghép nốt trước khi đọc chỉ số.",
         "Báo cáo cả trường hợp thất bại hoặc suy giảm, không chỉ trung bình; ghi rõ tham chiếu tự sinh hay gán nhãn thủ công.",
     ]: add_bullet(doc,text)
+    add_heading_1(doc, "PHỤ LỤC B. BẢNG CẤU HÌNH VÀ ĐẦU RA THỰC NGHIỆM")
+    doc.paragraphs[-1].paragraph_format.page_break_before=True
+    add_body(doc, "Bảng phụ lục liên kết các nhóm thí nghiệm với tệp mã nguồn, tham số chính và loại đầu ra. Tham số của ứng dụng tương tác có thể khác cấu hình script chạy toàn bộ thí nghiệm; khi tái lập kết quả trong Chương 3, ưu tiên tham số ghi trong run_real_experiments.py.")
+    add_body(doc, "Bảng B.1: Cấu hình chạy và các tệp đầu ra chính theo nhóm thí nghiệm.")
+    doc.paragraphs[-1].paragraph_format.keep_with_next=True
+    add_styled_table(
+        doc,
+        ["Thí nghiệm", "Mã nguồn / lời gọi", "Cấu hình chạy", "Đầu ra được lưu"],
+        [
+            ["ICA hai kênh", "separate_ica / align_sources_to_reference", "2 thành phần; 1000 vòng; tol 1e-5; seed 42", "3 cặp WAV tách; SDR/SIR/SAR"],
+            ["NMF tách một kênh", "separate_nmf", "K=20; STFT 2048/512; KL; split 1200/900 Hz", "4 nhóm WAV; metrics từng cặp"],
+            ["AMT đơn âm", "transcribe_monophonic", "4096/512; f0 mặc định 65–1200 Hz; min 0.10 s", "MIDI trumpet và robin; thống kê nốt"],
+            ["AMT đa âm", "transcribe_polyphonic", "49 pitch; 6 họa âm; penalty 0.18; threshold 0.24", "3 MIDI; piano-roll và thống kê"],
+            ["Pipeline NMF → AMT", "evaluate_transcription", "onset tolerance 0.08 s; tham chiếu AMT nguồn sạch", "Precision/Recall/F1/Overlap trước–sau"],
+        ],
+    )
+    add_heading_2(doc, "B.1. Tệp kết quả và cách truy nguyên")
+    add_body(doc, "outputs/real/real_metrics_summary.json là bảng tổng hợp có thể đọc bằng máy, bao gồm số nốt, dải pitch, metrics tách và metrics AMT theo cặp. Thư mục figures lưu các biểu đồ được đưa vào báo cáo; các tệp *_pred.mid là kết quả AMT; các tệp *_sep*.wav là nguồn ICA hoặc nhóm phổ NMF được tái tạo. Tên tệp giữ tag của track/cặp, nhờ đó bảng trong báo cáo có thể truy về bản âm thanh tương ứng.")
+    add_body(doc, "Khi kiểm tra một kết quả bất thường, nên bắt đầu từ record cặp trong JSON để đọc giá trị gốc, kiểm tra WAV hỗn hợp và WAV đầu ra, sau đó mở MIDI hoặc piano-roll để xem sự kiện nốt. Nếu điểm số khác, cần xác nhận dữ liệu đã được tạo lại cùng cách, tham số trong script không thay đổi và căn chỉnh nguồn đã được áp dụng. Chuỗi kiểm tra này giúp xác định sai khác phát sinh từ đầu vào, tách nguồn, AMT hay phép đánh giá.")
+    add_bullet(doc, "Kiểm tra cuối cùng: các số liệu trong bảng và phần nhận xét được sinh từ cùng tệp metrics; mọi giá trị dB, phần trăm và dung sai thời gian đều được nêu cùng đơn vị.")
     add_bullet(doc, f"Trên ba cặp trộn tuyến tính mô phỏng, ICA đạt SDR trung bình {ica['SDR_mean']:.2f} dB và SIR trung bình {ica['SIR_mean']:.2f} dB. Đây là kết quả trên ma trận trộn tức thời được tạo trong collector; không đại diện cho thu âm hai micro có vang phòng.", "1. ICA trên hỗn hợp mô phỏng: ")
     add_bullet(doc, "Hai pipeline AMT đơn âm và ba pipeline AMT đa âm được chạy trên năm đoạn nguồn khác nhau. Bảng 3 báo cáo số nốt và dải cao độ dự đoán; do chưa có MIDI chuẩn gán nhãn cho các đoạn này, các con số không đo trực tiếp precision/recall.", "2. AMT trên đoạn nguồn: ")
     add_bullet(doc, f"Trung bình hai cặp NMF, F1 tăng từ {raw_amt['f1']*100:.2f}% lên {aft_amt['f1']*100:.2f}%. Tham chiếu nốt là kết quả AMT trên nguồn mục tiêu sạch, nên mức tăng phản ánh độ đồng thuận với tham chiếu tự sinh. Riêng cặp Drese2 + Libri1 tăng từ {nmf_runs[0]['amt_before']['f1']*100:.2f}% lên {nmf_runs[0]['amt_after']['f1']*100:.2f}%; cặp Sweetwaltz + Fishin tăng từ {nmf_runs[1]['amt_before']['f1']*100:.2f}% lên {nmf_runs[1]['amt_after']['f1']*100:.2f}%.", "3. NMF → AMT trên hai cặp mô phỏng: ")
@@ -690,12 +729,16 @@ def build_detailed_report() -> None:
     # retaining the source-oriented construction above.
     paragraph_order = list(doc.paragraphs)
     appendix_start = next(i for i,p in enumerate(paragraph_order) if p.text.strip().startswith("PHỤ LỤC A."))
-    appendix_end = next(i for i,p in enumerate(paragraph_order[appendix_start:],start=appendix_start) if p.text.strip().startswith("Báo cáo cả trường hợp thất bại"))
+    appendix_end = next(i for i,p in enumerate(paragraph_order[appendix_start:],start=appendix_start) if p.text.strip().startswith("Kiểm tra cuối cùng:"))
     refs_heading = next(p for p in paragraph_order if p.text.strip()=="TÀI LIỆU THAM KHẢO")
     appendix_paragraphs = paragraph_order[appendix_start:appendix_end+1]
     for p in appendix_paragraphs:
         p._p.getparent().remove(p._p)
         refs_heading._p.addprevious(p._p)
+    appendix_table=next(t for t in doc.tables if t.rows and t.rows[0].cells[0].text.strip()=="Thí nghiệm")
+    appendix_table._tbl.getparent().remove(appendix_table._tbl)
+    caption=next(p for p in doc.paragraphs if p.text.strip().startswith("Bảng B.1:"))
+    caption._p.addnext(appendix_table._tbl)
 
     out_docx = Path(os.environ.get("REPORT_OUTPUT_PATH", "BaoCao_BTL_ChiTiet.docx"))
     doc.save(str(out_docx))
@@ -737,10 +780,10 @@ def apply_reference_layout(path):
     item("Báo cáo nêu rõ phạm vi dữ liệu mô phỏng, kết quả đo được và giới hạn đánh giá để người đọc diễn giải kết quả phù hợp.")
     p=before("Nhóm sinh viên thực hiện"); p.alignment=WD_ALIGN_PARAGRAPH.RIGHT
     br(); title("MỤC LỤC"); p=before(); field(p,'TOC \\o "1-3" \\h \\z \\u',"Mục lục tự cập nhật khi mở bằng Word.")
-    title("DANH MỤC HÌNH ẢNH")
+    br(); title("DANH MỤC HÌNH ẢNH")
     for s in ["Hình 1. Sơ đồ kiến trúc tổng thể hệ thống.","Hình 2. Các giai đoạn ICA trên cặp trộn mô phỏng.","Hình 3. Hàm tự tương quan đoạn trumpet.","Hình 4. Kết quả AMT đơn âm đoạn trumpet.","Hình 5. Ma trận kích hoạt NMF đoạn piano.","Hình 6. Piano-roll MIDI dự đoán.","Hình 7. Phổ hỗn hợp Drese2 và Libri1.","Hình 8. Kết quả tách NMF cho nguồn Drese2."]: item(s)
     title("DANH MỤC BẢNG")
-    for s in ["Bảng 1. Tổ chức mã nguồn và tham số chính.","Bảng 2. Metrics tách nguồn trung bình.","Bảng 3. Số nốt AMT dự đoán theo đoạn.","Bảng 4. Precision, Recall và F1 trung bình trên hai cặp NMF sang AMT."]: item(s)
+    for s in ["Bảng 1. Tổ chức mã nguồn và tham số chính.","Bảng 2. Metrics tách nguồn trung bình.","Bảng 3. Số nốt AMT dự đoán theo đoạn.","Bảng 4. Precision, Recall và F1 trung bình trên hai cặp NMF sang AMT.","Bảng 5. Chỉ số tách nguồn và F1 AMT theo từng cặp.","Bảng B.1. Cấu hình chạy và đầu ra chính."]: item(s)
     title("DANH MỤC TỪ VIẾT TẮT VÀ THUẬT NGỮ")
     for s in ["AMT: Chuyển đổi âm nhạc tự động.","BSS: Tách mù nguồn âm thanh.","F0: Tần số cơ bản.","HFC: Nội dung năng lượng tần số cao dùng phát hiện onset.","ICA: Phân tích thành phần độc lập.","ISTFT: Biến đổi Fourier ngắn hạn ngược.","MIDI: Định dạng biểu diễn nốt và sự kiện âm nhạc.","NMF: Phân rã ma trận không âm.","SDR / SIR / SAR: Tỷ số méo, nhiễu chéo và tạp âm nhân tạo.","STFT: Biến đổi Fourier ngắn hạn."]: item(s)
     br()
@@ -748,7 +791,7 @@ def apply_reference_layout(path):
         s.page_width=Cm(21); s.page_height=Cm(29.7); s.top_margin=Cm(2.5); s.bottom_margin=Cm(2.5); s.left_margin=Cm(3.0); s.right_margin=Cm(2.0); s.footer_distance=Cm(1.25)
     for p in d.paragraphs:
         t=p.text.strip()
-        level=1 if t in ("MỞ ĐẦU","KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN","TÀI LIỆU THAM KHẢO") or t.startswith(("CHƯƠNG ","PHỤ LỤC ")) else 3 if re.match(r"^\d+\.\d+\.\d+",t) else 2 if re.match(r"^(?:\d+|A)\.\d+",t) else 0
+        level=1 if t in ("MỞ ĐẦU","KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN","TÀI LIỆU THAM KHẢO") or t.startswith(("CHƯƠNG ","PHỤ LỤC ")) else 3 if re.match(r"^\d+\.\d+\.\d+",t) else 2 if re.match(r"^(?:\d+|[AB])\.\d+",t) else 0
         if level:
             p.style="Heading "+str(level); p.paragraph_format.keep_with_next=True
             for r in p.runs: r.font.name="Times New Roman"; r.font.size=Pt(15 if level==1 else 13.5 if level==2 else 13); r.bold=True; r.italic=level==3; r.font.color.rgb=RGBColor(0,0,0)
@@ -813,39 +856,44 @@ def apply_template_finish(path):
       ("1.4.2. Polyphonic AMT: Thách thức họa âm chồng lấn và Sparse Coding",6,2),
       ("1.4.3. Độ phân giải thời gian–tần số và lượng tử hóa nốt",6,2),
       ("1.4.4. Các chỉ số đánh giá và cách diễn giải",7,2),
-      ("CHƯƠNG 2. GIẢI PHÁP TÁCH NGUỒN ÂM THANH VÀ CHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG",7,0),
-      ("2.1. Giải pháp Tách nguồn âm thanh",7,1),
-      ("2.1.1. Tách nguồn đa kênh bằng FastICA (src/separation_ica.py)",7,2),
-      ("2.1.2. Tách nguồn đơn kênh bằng Sparse NMF + Wiener Soft Mask (src/separation_nmf.py)",8,2),
-      ("2.2. Giải pháp Chuyển đổi âm nhạc tự động và Pipeline kết hợp",9,1),
-      ("2.2.1. Monophonic AMT: Autocorrelation + HFC Onset + Collector (src/amt_monophonic.py)",9,2),
+      ("1.4.5. Lấy mẫu, cửa sổ và độ phân giải STFT",7,2),
+      ("CHƯƠNG 2. GIẢI PHÁP TÁCH NGUỒN ÂM THANH VÀ CHUYỂN ĐỔI ÂM NHẠC TỰ ĐỘNG",8,0),
+      ("2.1. Giải pháp Tách nguồn âm thanh",8,1),
+      ("2.1.1. Tách nguồn đa kênh bằng FastICA (src/separation_ica.py)",8,2),
+      ("2.1.2. Tách nguồn đơn kênh bằng Sparse NMF + Wiener Soft Mask (src/separation_nmf.py)",9,2),
+      ("2.2. Giải pháp Chuyển đổi âm nhạc tự động và Pipeline kết hợp",10,1),
+      ("2.2.1. Monophonic AMT: Autocorrelation + HFC Onset + Collector (src/amt_monophonic.py)",10,2),
       ("2.2.2. Polyphonic AMT: Sparse Harmonic NMF (src/amt_polyphonic.py)",10,2),
-      ("2.2.3. Pipeline kết hợp (Source Separation → AMT)",10,2),
+      ("2.2.3. Pipeline kết hợp (Source Separation → AMT)",11,2),
       ("2.3. Giao diện tương tác và cách sử dụng hệ thống",11,1),
       ("2.3.1. Ký âm trực tiếp từ bản WAV",11,2),
-      ("2.3.2. NMF một kênh và MIDI",11,2),
+      ("2.3.2. NMF một kênh và MIDI",12,2),
       ("2.3.3. ICA hai kênh và dữ liệu đầu vào",12,2),
-      ("CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM",12,0),
-      ("3.1. Thiết kế kiến trúc hệ thống và Môi trường cài đặt",12,1),
-      ("3.1.1. Luồng xử lý và hợp đồng giữa các mô-đun",13,2),
-      ("3.1.2. Tái lập và kiểm soát tham số",13,2),
-      ("3.2. Dữ liệu thử nghiệm và Chỉ số đánh giá",15,1),
-      ("3.2.1. Phân chia bộ thử nghiệm",15,2),
-      ("3.2.2. Quy trình tạo hỗn hợp và chuẩn bị tín hiệu",16,2),
-      ("3.2.3. Giao thức so sánh NMF–AMT",16,2),
-      ("3.3. Kết quả thực nghiệm nhiều mẫu và Phân tích lỗi",16,1),
-      ("3.3.1. Kết quả AMT trên các đoạn nguồn",17,2),
-      ("3.3.2. Phân tích kết quả FastICA",17,2),
-      ("3.3.3. Phân tích kết quả NMF và AMT sau tách",17,2),
-      ("3.3.4. Nguồn sai số và giới hạn suy luận",18,2),
-      ("3.3.5. Đề xuất thí nghiệm mở rộng",18,2),
-      ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN",22,0),
-      ("PHỤ LỤC A. QUY TRÌNH THUẬT TOÁN VÀ KIỂM TRA KẾT QUẢ",23,0),
-      ("A.1. Quy trình FastICA hai kênh",23,1),
-      ("A.2. Quy trình NMF và tái tạo bằng mặt nạ",23,1),
-      ("A.3. Quy trình AMT và kiểm tra MIDI",24,1),
-      ("A.4. Danh sách kiểm tra một lượt chạy có thể tái lập",24,1),
-      ("TÀI LIỆU THAM KHẢO",24,0),
+      ("2.4. Độ phức tạp tính toán và tiêu chí kiểm soát đầu ra",12,1),
+      ("CHƯƠNG 3. THIẾT KẾ HỆ THỐNG VÀ THỬ NGHIỆM",13,0),
+      ("3.1. Thiết kế kiến trúc hệ thống và Môi trường cài đặt",13,1),
+      ("3.1.1. Luồng xử lý và hợp đồng giữa các mô-đun",14,2),
+      ("3.1.2. Tái lập và kiểm soát tham số",14,2),
+      ("3.2. Dữ liệu thử nghiệm và Chỉ số đánh giá",16,1),
+      ("3.2.1. Phân chia bộ thử nghiệm",16,2),
+      ("3.2.2. Quy trình tạo hỗn hợp và chuẩn bị tín hiệu",17,2),
+      ("3.2.3. Giao thức so sánh NMF–AMT",17,2),
+      ("3.3. Kết quả thực nghiệm nhiều mẫu và Phân tích lỗi",17,1),
+      ("3.3.1. Kết quả AMT trên các đoạn nguồn",18,2),
+      ("3.3.2. Phân tích kết quả FastICA",18,2),
+      ("3.3.3. Phân tích kết quả NMF và AMT sau tách",18,2),
+      ("3.3.4. Nguồn sai số và giới hạn suy luận",19,2),
+      ("3.3.5. Đề xuất thí nghiệm mở rộng",19,2),
+      ("3.3.6. Kết quả theo từng cặp nguồn",19,2),
+      ("KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN",24,0),
+      ("PHỤ LỤC A. QUY TRÌNH THUẬT TOÁN VÀ KIỂM TRA KẾT QUẢ",25,0),
+      ("A.1. Quy trình FastICA hai kênh",25,1),
+      ("A.2. Quy trình NMF và tái tạo bằng mặt nạ",25,1),
+      ("A.3. Quy trình AMT và kiểm tra MIDI",26,1),
+      ("A.4. Danh sách kiểm tra một lượt chạy có thể tái lập",26,1),
+      ("PHỤ LỤC B. BẢNG CẤU HÌNH VÀ ĐẦU RA THỰC NGHIỆM",27,0),
+      ("B.1. Tệp kết quả và cách truy nguyên",27,1),
+      ("TÀI LIỆU THAM KHẢO",28,0),
     ]
     headings={p.text.strip():p for p in doc.paragraphs if p.text.strip() and p.style.name.startswith("Heading ")}
     bookmark_ids={}
@@ -879,8 +927,8 @@ def apply_template_finish(path):
             link.append(run)
         p._p.append(link)
 
-    refs={"Hình 1":13,"Hình 2":19,"Hình 3":19,"Hình 4":20,"Hình 5":20,"Hình 6":21,"Hình 7":21,"Hình 8":22,
-          "Bảng 1":13,"Bảng 2":16,"Bảng 3":16,"Bảng 4":16}
+    refs={"Hình 1":14,"Hình 2":21,"Hình 3":21,"Hình 4":22,"Hình 5":22,"Hình 6":23,"Hình 7":23,"Hình 8":24,
+          "Bảng 1":14,"Bảng 2":17,"Bảng 3":17,"Bảng 4":17,"Bảng 5":20,"Bảng B.1":27}
     for p in doc.paragraphs:
         t=p.text.strip()
         key=next((k for k in refs if t.startswith(k+".")),None)
